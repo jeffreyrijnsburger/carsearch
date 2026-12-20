@@ -52,6 +52,15 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Could not grant read access.' }
     $status.siteId = (Get-Website | Where-Object { $_.Name -eq $name }).Id
 
+    # The privacy page promises that no visitor log is kept.
+    Stage 'visitor log'
+    $status.visitorLogBefore = [bool](Get-ItemProperty "IIS:\Sites\$name" -Name logFile.enabled).Value
+    Set-ItemProperty "IIS:\Sites\$name" -Name logFile.enabled -Value $false
+    $status.visitorLog = [bool](Get-ItemProperty "IIS:\Sites\$name" -Name logFile.enabled).Value
+    if ($status.visitorLog) { throw 'The visitor log could not be turned off.' }
+    $logs = [Environment]::ExpandEnvironmentVariables((Get-ItemProperty "IIS:\Sites\$name" -Name logFile.directory).Value)
+    $status.oldLogs = @(Get-ChildItem -LiteralPath (Join-Path $logs "W3SVC$($status.siteId)") -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name) $($_.Length) bytes" })
+
     if (-not (Get-WebBinding -Name $name -Protocol https)) {
         Stage 'local check'
         Start-Sleep -Milliseconds 800

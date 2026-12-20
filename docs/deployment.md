@@ -19,9 +19,15 @@ The site expects to live at the root of a domain. Paths such as `/app.js` and `/
 | `Referrer-Policy` | `no-referrer` |
 | `Cache-Control` | `no-cache`, except for `/fonts/`, which can be kept for 30 days |
 
+Serve `.txt` files as `text/plain; charset=utf-8`, because the documentation for AI agents contains accented letters.
+
 `.js` files must be served as `text/javascript` and `.woff2` files as `font/woff2`. Browsers refuse JavaScript modules with the wrong type.
 
 The server should also answer `/handleiding/` with `handleiding/index.html`, and use HTTPS. Without HTTPS, the browser does not allow the button that pastes from the clipboard.
+
+## Visitor log
+
+The privacy page says that the visitor log is off. Turn it off on your server too, or change the text in `src/privacy.*.html`. The page also names the hosting company, so change that for your own copy.
 
 ## Example: nginx
 
@@ -31,6 +37,8 @@ server {
     server_name carsearch.example.com;
     root /var/www/carsearch;
     index index.html;
+    charset utf-8;
+    access_log off;
 
     add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'" always;
     add_header X-Content-Type-Options nosniff always;
@@ -66,6 +74,7 @@ What the script does:
 | Check | Stops if it is not elevated, if IIS cannot serve static files, or if another site already uses the host name |
 | Copy | Compares the checksum and unpacks into a new folder under `releases\` |
 | IIS | Creates the site and application pool the first time. Later runs only switch the site to the new folder |
+| Visitor log | Turns it off for this site |
 | Certificate | Requests one from Let's Encrypt with [win-acme](https://www.win-acme.com/) if the site has no HTTPS yet |
 | Redirect | Sends HTTP to HTTPS, if the URL Rewrite module is installed |
 | Clean up | Keeps the three newest releases |
@@ -87,4 +96,4 @@ Check that these work:
 - `/`, `/en/`, `/handleiding/` and `/en/guide/` open without errors in the browser console
 - `http://` redirects to `https://`
 - `/web.config` gives a 404
-- `/sitemap.xml` and `/robots.txt` show your own address
+- `/sitemap.xml`, `/robots.txt` and `/llms.txt` show your own address

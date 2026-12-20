@@ -24,7 +24,7 @@ Open <http://127.0.0.1:8137/>. The server sends the same Content Security Policy
 python3 build.py
 ```
 
-This writes the four HTML pages, `sitemap.xml`, `robots.txt` and `favicon.svg` in `site/`. These files are part of the repository. Commit them together with the change that caused them. A build without changes leaves no difference.
+This writes the six HTML pages, `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt` and `favicon.svg` in `site/`. These files are part of the repository. Commit them together with the change that caused them. A build without changes leaves no difference.
 
 Changes to the other files in `site/` are visible without building.
 
@@ -33,14 +33,17 @@ Changes to the other files in `site/` are visible without building.
 | Change | File | Build afterwards |
 | --- | --- | --- |
 | Interface text | `UI` in `site/data.js` | yes |
-| Make or model | `MAKES` in `site/data.js` | no |
-| Filter choice or feature | The lists in `site/data.js` | no |
-| Car site | `SITES` in `site/data.js` | no |
+| Make or model | `MAKES` in `site/data.js` | yes |
+| Filter choice or feature | The lists in `site/data.js` | yes |
+| Car site | `SITES` in `site/data.js` | yes |
 | Agent link | `AGENTS` in `site/data.js` | no |
 | Example search | `PRESETS` in `site/data.js` | no |
 | Wording of the prompt | `site/prompt.js` | no |
 | Duplicate rules | `sameCar()` in `site/results.js` | no |
 | Guide | `src/guide.nl.html` and `src/guide.en.html` | yes |
+| Privacy page | `src/privacy.nl.html` and `src/privacy.en.html` | yes |
+| Frequently asked questions | `FAQ` in `build.py` | yes |
+| Documentation for AI agents | `src/llms.txt`, `src/llms-full.txt` and `docs/answer-format.md` | yes |
 | Page titles and descriptions | `META` in `build.py` | yes |
 | Colours | The variables at the top of `site/styles.css` | no |
 | Logo | `src/logo.py`, then `bash test/images.sh` | yes |
@@ -59,9 +62,9 @@ This builds the pages, starts the server and runs three sets of checks at the sa
 
 | Check | What it covers |
 | --- | --- |
-| `test/pages.py` | Titles, descriptions, canonical and language links, dead links and anchors, sitemap, images, and colour contrast in both themes |
+| `test/pages.py` | Titles, descriptions, canonical and language links, dead links and anchors, sitemap, documentation for AI agents, images, and colour contrast in both themes |
 | `test/logic.js` | Reading answers, duplicates, merging, old data, 3,000 cars, and the prompt |
-| `test/ui.py` | The real site in a headless browser: filters, copying, pasting, undo, storage, sharing, languages, themes, narrow screens, and browser errors |
+| `test/ui.py` | The real site in a headless browser: filters, copying, pasting, clearing, undo, storage, sharing, the example link for AI agents, privacy, languages, themes, narrow screens, and browser errors |
 
 Screenshots and logs end up in `test/out/`. Port 8137 must be free.
 

@@ -55,6 +55,11 @@ r = add(first, ans([{ id: 'c1', title: 'Toyota Yaris', make: 'Toyota', listings:
   const t0 = performance.now(), m = merge(back, parseAnswer(ans(many.slice(0, 25)), T).cars), ms = Math.round(performance.now() - t0); eq('25 known cars into 3000', [m.stats.added, m.stats.updated], [0, 25]);
   const per = JSON.stringify(big).length / 3000; let fit = 0; try { localStorage.clear(); for (let s = 'x'.repeat(100000), k = 0; k < 200; k++) { localStorage.setItem(`q${k}`, s); fit += 100002; } } catch { /* full */ } localStorage.clear();
   out.push(`INFO ${Math.round(per)} characters per car, room for ${(fit / 1e6).toFixed(1)} million characters = about ${Math.round(fit / per)} cars; merge took ${ms} ms`); }
+{ const db = add(first, ans([car({ title: 'Kia Niro', make: 'Kia', model: 'Niro', km: 30000, listings: [as24(7)] })])).db; db.cars[0].star = true; Object.assign(db.cars[1], { hidden: true, reason: 'price' });
+  const p = buildPrompt(DEFAULTS, 'nl', { known: db.cars, mode: 'both' }); eq('taste in the prompt', [/## Mijn smaak/.test(p), /- Favoriet: Volkswagen Golf[^\n]*km/.test(p), /- Afgevallen: Kia Niro[^\n]*\| te duur/.test(p)], [true, true, true]);
+  eq('no taste when only rechecking', /Mijn smaak/.test(buildPrompt(DEFAULTS, 'nl', { known: db.cars, mode: 'check' })), false);
+  eq('reason survives saving and copying', [cleanDb(JSON.parse(JSON.stringify(db)), T).cars[1].reason, add(emptyDb(), exportAnswer(db, T)).db.cars[1].reason], ['price', 'price']);
+  eq('unknown reason dropped', parseAnswer(ans([{ ...car(), reason: '<b>x' }]), T).cars[0].reason, ''); }
 for (const lang of ['nl', 'en']) for (const mode of ['both', 'new', 'check']) for (const format of ['advice', 'table', 'list', 'data']) { const p = buildPrompt({ ...DEFAULTS, format, sort2: 'distance', radius: '25' }, lang, { known: first.cars, mode }); if (/undefined|null,null|NaN|\[object/.test(p) || !p.includes('"carsearch":1')) { bad++; out.push(`FAIL prompt ${lang} ${mode} ${format}`); } }
 document.querySelector('pre').textContent = `${bad ? `${bad} FAILED` : 'ALL PASSED'} of ${out.length}\n${out.join('\n')}`;
 document.title = bad ? 'fail' : 'pass';

@@ -31,13 +31,16 @@ Carsearch does no searching itself and is not connected to the car sites it ment
 - Four answer formats: table with advice, table only, list, or data only
 - Optional instructions for checking a Dutch licence plate with the RDW, estimating running costs and showing near misses
 - A link that shares your filters
+- Clear one part of the filters or everything, with undo
 
 **Keeping track**
 
 - One entry per car, also when it is on several sites or pasted twice
 - A status, price, listing date and check date for every link
 - Price drops, with the old price crossed out
-- Views for cars for sale, saved, sold or gone, and hidden
+- Mark cars as a favourite or as not for you, with a reason. The next prompt passes this on, so the agent learns your taste
+- Search and filter within your results by model, price, mileage, year, fuel, transmission, seller and site
+- Ten ways to sort, including favourites first and biggest price drop
 - A separate prompt that only rechecks the cars you have
 - CSV download, and a copy of your data for another device
 
@@ -47,7 +50,13 @@ Carsearch does no searching itself and is not connected to the car sites it ment
 
 ## Privacy
 
-There is no account, no server code, no cookie and no tracking. Filters and cars are kept in the `localStorage` of your own browser. When you paste the prompt into an agent, that service receives your filters and the cars listed in the prompt.
+There is no account, no server code, no cookie and no tracking. Filters and cars are kept in the `localStorage` of your own browser, and the [privacy page](https://carsearch.infamust.com/en/privacy/) has a button that clears everything. When you paste the prompt into an agent, that service receives your filters and the cars listed in the prompt.
+
+## For AI agents
+
+[llms.txt](https://carsearch.infamust.com/llms.txt) explains the site to AI agents. [llms-full.txt](https://carsearch.infamust.com/llms-full.txt) describes how to make a link with filters filled in, and how to answer a prompt. Both are built from the same lists as the site, so they stay up to date.
+
+Agents that work on this code start with [AGENTS.md](AGENTS.md).
 
 ## Run it yourself
 

@@ -29,13 +29,16 @@ Carsearch zoekt zelf niet en is niet verbonden aan de genoemde autosites.
 - Vier vormen voor het antwoord: tabel met advies, alleen een tabel, een lijst of alleen gegevens
 - Naar keuze: het kenteken laten controleren bij de RDW, maandlasten laten schatten en auto's tonen die net buiten je eisen vallen
 - Een link waarmee je je filters deelt
+- Eén onderdeel van je filters wissen of alles, en dat ongedaan maken
 
 **Bijhouden**
 
 - Eén regel per auto, ook als hij op meer sites staat of als je hem twee keer plakt
 - Bij elke link een eigen status, prijs, plaatsingsdatum en controledatum
 - Prijsverlagingen, met de oude prijs doorgestreept
-- Aparte lijsten voor te koop, bewaard, verkocht of weg, en verborgen
+- Auto's markeren als favoriet of als niet voor jou, met een reden. De volgende prompt geeft dat door, zodat de agent je smaak leert kennen
+- Zoeken en filteren in je resultaten op model, prijs, kilometerstand, bouwjaar, brandstof, transmissie, aanbieder en website
+- Tien manieren om te sorteren, ook op favorieten en grootste prijsverlaging
 - Een prompt die alleen je bekende auto's controleert
 - Downloaden als CSV en je gegevens meenemen naar een ander apparaat
 
@@ -49,7 +52,13 @@ Carsearch zoekt zelf niet en is niet verbonden aan de genoemde autosites.
 
 ## Privacy
 
-Er is geen account, geen servercode, geen cookie en geen tracking. Je filters en auto's staan in de `localStorage` van je eigen browser. Plak je de prompt in een agent, dan krijgt die dienst je filters en de auto's die in de prompt staan.
+Er is geen account, geen servercode, geen cookie en geen tracking. Je filters en auto's staan in de `localStorage` van je eigen browser. Op de [privacypagina](https://carsearch.infamust.com/privacy/) wis je alles met één knop. Plak je de prompt in een agent, dan krijgt die dienst je filters en de auto's die in de prompt staan.
+
+## Voor AI-agents
+
+[llms.txt](https://carsearch.infamust.com/llms.txt) legt de site uit aan AI-agents. In [llms-full.txt](https://carsearch.infamust.com/llms-full.txt) staat hoe een agent een link met ingevulde filters maakt en hoe hij een prompt beantwoordt. Beide komen uit dezelfde lijsten als de site en blijven dus actueel.
+
+Agents die aan de code werken, beginnen bij [AGENTS.md](AGENTS.md).
 
 ## Zelf draaien
 

@@ -28,8 +28,9 @@
 <link rel="preload" href="/fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/boot.js"></script>
 <link rel="stylesheet" href="/styles.css">
+<link rel="help" type="text/plain" href="/llms.txt" title="Documentation for AI agents">
 <script type="module" src="/app.js"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Carsearch", "url": "https://carsearch.infamust.com/", "description": "Kies merk, prijs, bouwjaar en opties en kopieer een prompt waarmee ChatGPT, Claude of een andere AI-agent het actuele auto-aanbod doorzoekt. Gratis.", "inLanguage": "nl", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "JavaScript", "image": "https://carsearch.infamust.com/og.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://carsearch.infamust.com/#site", "name": "Carsearch", "url": "https://carsearch.infamust.com/", "inLanguage": ["nl", "en"]}, {"@type": "WebApplication", "name": "Carsearch", "url": "https://carsearch.infamust.com/", "description": "Kies merk, prijs, bouwjaar en opties en kopieer een prompt waarmee ChatGPT, Claude of een andere AI-agent het actuele auto-aanbod doorzoekt. Gratis.", "inLanguage": "nl", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "JavaScript", "image": "https://carsearch.infamust.com/og.png", "isAccessibleForFree": true, "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}, {"@type": "FAQPage", "inLanguage": "nl", "mainEntity": [{"@type": "Question", "name": "Is Carsearch gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, en je hebt geen account nodig. Voor je AI-agent gelden de kosten en regels van die dienst."}}, {"@type": "Question", "name": "Met welke AI-agents werkt het?", "acceptedAnswer": {"@type": "Answer", "text": "Met elke agent die op internet kan zoeken, zoals ChatGPT, Claude, Gemini, Perplexity of Le Chat. Niet elke autosite laat elke agent toe. De agent meldt welke sites niet lukten."}}, {"@type": "Question", "name": "Op welke sites zoekt de agent?", "acceptedAnswer": {"@type": "Answer", "text": "Op de sites die jij kiest: Marktplaats, AutoScout24, Gaspedaal, AutoTrack, viaBOVAG, AutoWereld, 2dehands en mobile.de."}}, {"@type": "Question", "name": "Worden mijn gegevens bewaard?", "acceptedAnswer": {"@type": "Answer", "text": "Niet op een server. Je filters en auto’s staan alleen in je eigen browser, en je wist ze wanneer je wilt."}}]}]}</script>
 </head>
 <body class="has-bar">
 <header class="top">
@@ -58,7 +59,7 @@
   <div class="layout">
     <div class="form">
       <div class="start">
-        <span class="label">Begin met een voorbeeld</span>
+        <div class="start-top"><span class="label">Begin met een voorbeeld</span><button type="button" class="link" data-reset hidden>Wis alle filters</button></div>
         <div id="presets" class="presets"></div>
       </div>
       <form id="filters" autocomplete="off"></form>
@@ -70,7 +71,7 @@
         <h2 id="prompt-title">Jouw prompt</h2>
         <div class="minor">
           <button type="button" class="link" id="share">Kopieer link</button>
-          <button type="button" class="link" id="reset">Wis filters</button>
+          <button type="button" class="link" data-reset hidden>Wis alle filters</button>
         </div>
       </div>
       <fieldset id="known" class="known" hidden>
@@ -94,11 +95,20 @@
     <ol><li>Kies je filters en kopieer de prompt.</li><li>Plak hem in een AI-agent die op internet zoekt. Die bekijkt de advertenties van nu.</li><li>Plak het antwoord terug. Je ziet welke auto’s nieuw, goedkoper of verkocht zijn, zonder dubbele.</li></ol>
     <p><a href="/handleiding/">Lees de handleiding</a></p>
   </section>
+
+  <section class="faq">
+    <h2>Veelgestelde vragen</h2>
+    <div><div><h3>Is Carsearch gratis?</h3><p>Ja, en je hebt geen account nodig. Voor je AI-agent gelden de kosten en regels van die dienst.</p></div><div><h3>Met welke AI-agents werkt het?</h3><p>Met elke agent die op internet kan zoeken, zoals ChatGPT, Claude, Gemini, Perplexity of Le Chat. Niet elke autosite laat elke agent toe. De agent meldt welke sites niet lukten.</p></div><div><h3>Op welke sites zoekt de agent?</h3><p>Op de sites die jij kiest: Marktplaats, AutoScout24, Gaspedaal, AutoTrack, viaBOVAG, AutoWereld, 2dehands en mobile.de.</p></div><div><h3>Worden mijn gegevens bewaard?</h3><p>Niet op een server. Je filters en auto’s staan alleen in je eigen browser, en je wist ze wanneer je wilt.</p></div></div>
+    <p><a href="/privacy/">Lees meer over privacy</a></p>
+  </section>
 </main>
 
 <main id="results" hidden></main>
 
-<footer><p>Je filters en auto’s blijven in je browser. Deze site slaat niets op en is niet verbonden aan de genoemde websites.</p></footer>
+<footer>
+  <p>Je filters en auto’s staan alleen in je eigen browser en niet op een server. Carsearch is niet verbonden aan de genoemde websites.</p>
+  <p class="foot-links"><a href="/privacy/">Privacy</a> <a href="/llms.txt">Voor AI-agents</a> <a href="https://github.com/jeffreyrijnsburger/carsearch">GitHub</a></p>
+</footer>
 
 <div class="bar">
   <a href="#result">Bekijk prompt</a>

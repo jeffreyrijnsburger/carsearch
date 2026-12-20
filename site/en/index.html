@@ -28,8 +28,9 @@
 <link rel="preload" href="/fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/boot.js"></script>
 <link rel="stylesheet" href="/styles.css">
+<link rel="help" type="text/plain" href="/llms.txt" title="Documentation for AI agents">
 <script type="module" src="/app.js"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Carsearch", "url": "https://carsearch.infamust.com/en/", "description": "Pick make, price, year and features and copy a prompt that lets ChatGPT, Claude or another AI agent search the cars for sale right now. Free.", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "JavaScript", "image": "https://carsearch.infamust.com/og.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://carsearch.infamust.com/#site", "name": "Carsearch", "url": "https://carsearch.infamust.com/", "inLanguage": ["nl", "en"]}, {"@type": "WebApplication", "name": "Carsearch", "url": "https://carsearch.infamust.com/en/", "description": "Pick make, price, year and features and copy a prompt that lets ChatGPT, Claude or another AI agent search the cars for sale right now. Free.", "inLanguage": "en", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "browserRequirements": "JavaScript", "image": "https://carsearch.infamust.com/og.png", "isAccessibleForFree": true, "license": "https://opensource.org/license/mit", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}, {"@type": "FAQPage", "inLanguage": "en", "mainEntity": [{"@type": "Question", "name": "Is Carsearch free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, and you do not need an account. The costs and rules of your AI agent’s own service apply there."}}, {"@type": "Question", "name": "Which AI agents does it work with?", "acceptedAnswer": {"@type": "Answer", "text": "Any agent that can search the web, such as ChatGPT, Claude, Gemini, Perplexity or Le Chat. Not every car site allows every agent. The agent tells you which sites did not work."}}, {"@type": "Question", "name": "Which sites does the agent search?", "acceptedAnswer": {"@type": "Answer", "text": "The ones you choose: Marktplaats, AutoScout24, Gaspedaal, AutoTrack, viaBOVAG, AutoWereld, 2dehands and mobile.de."}}, {"@type": "Question", "name": "Is my data kept?", "acceptedAnswer": {"@type": "Answer", "text": "Not on a server. Your filters and cars are only in your own browser, and you can clear them whenever you like."}}]}]}</script>
 </head>
 <body class="has-bar">
 <header class="top">
@@ -58,7 +59,7 @@
   <div class="layout">
     <div class="form">
       <div class="start">
-        <span class="label">Start with an example</span>
+        <div class="start-top"><span class="label">Start with an example</span><button type="button" class="link" data-reset hidden>Clear all filters</button></div>
         <div id="presets" class="presets"></div>
       </div>
       <form id="filters" autocomplete="off"></form>
@@ -70,7 +71,7 @@
         <h2 id="prompt-title">Your prompt</h2>
         <div class="minor">
           <button type="button" class="link" id="share">Copy link</button>
-          <button type="button" class="link" id="reset">Clear filters</button>
+          <button type="button" class="link" data-reset hidden>Clear all filters</button>
         </div>
       </div>
       <fieldset id="known" class="known" hidden>
@@ -94,11 +95,20 @@
     <ol><li>Pick your filters and copy the prompt.</li><li>Paste it into an AI agent that searches the web. It looks at the listings of today.</li><li>Paste the answer back. You see which cars are new, cheaper or sold, without duplicates.</li></ol>
     <p><a href="/en/guide/">Read the guide</a></p>
   </section>
+
+  <section class="faq">
+    <h2>Frequently asked questions</h2>
+    <div><div><h3>Is Carsearch free?</h3><p>Yes, and you do not need an account. The costs and rules of your AI agent’s own service apply there.</p></div><div><h3>Which AI agents does it work with?</h3><p>Any agent that can search the web, such as ChatGPT, Claude, Gemini, Perplexity or Le Chat. Not every car site allows every agent. The agent tells you which sites did not work.</p></div><div><h3>Which sites does the agent search?</h3><p>The ones you choose: Marktplaats, AutoScout24, Gaspedaal, AutoTrack, viaBOVAG, AutoWereld, 2dehands and mobile.de.</p></div><div><h3>Is my data kept?</h3><p>Not on a server. Your filters and cars are only in your own browser, and you can clear them whenever you like.</p></div></div>
+    <p><a href="/en/privacy/">Read more about privacy</a></p>
+  </section>
 </main>
 
 <main id="results" hidden></main>
 
-<footer><p>Your filters and cars stay in your browser. This site stores nothing and is not affiliated with the websites it mentions.</p></footer>
+<footer>
+  <p>Your filters and cars are only in your own browser and not on a server. Carsearch is not affiliated with the websites it mentions.</p>
+  <p class="foot-links"><a href="/en/privacy/">Privacy</a> <a href="/llms.txt">For AI agents</a> <a href="https://github.com/jeffreyrijnsburger/carsearch">GitHub</a></p>
+</footer>
 
 <div class="bar">
   <a href="#result">View prompt</a>

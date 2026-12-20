@@ -215,6 +215,24 @@ const SECTIONS = [
   ['notes', 'sNotes', () => (state.notes.trim() ? 1 : 0), () => [field(t.notes, h('textarea', { rows: 3, maxlength: 2000, placeholder: t.notesPh, value: state.notes, oninput: (e) => { state.notes = e.target.value; update(); } }))]],
 ];
 
+// Which filters belong to which part of the form, so one part can be cleared
+const KEYS = {
+  car: ['cars', 'exclude'], basics: ['priceMin', 'priceMax', 'yearMin', 'yearMax', 'kmMin', 'kmMax'], fuel: ['fuel', 'gear'], body: ['body', 'color', 'doors', 'seats'],
+  engine: ['hpMin', 'hpMax', 'drive', 'tow', 'euro', 'range', 'soh'], opts: ['opts'], cond: ['cond', 'apk'], seller: ['seller', 'sellerExtra'],
+  place: ['place', 'radius', 'since', 'countries'], sites: ['sites'], result: ['sort', 'sort2', 'count', 'format', 'flex', 'rdw', 'costs'], notes: ['notes'],
+};
+const HAS_DEFAULTS = ['sites', 'result']; // these go back to the standard choice instead of to empty
+
+function clearPart(id) {
+  const before = state, next = clone(state);
+  if (id === 'place') next.sites = next.sites.filter((x) => !state.countries.some((c) => D.COUNTRY_SITE[c] === x)); // came along with the country
+  for (const k of KEYS[id]) next[k] = clone(D.DEFAULTS[k]);
+  state = next; draw();
+  parts[id].querySelector('summary').focus({ preventScroll: true });
+  toast(HAS_DEFAULTS.includes(id) ? t.partRestored : t.partCleared, () => { state = before; draw(); });
+}
+
+const parts = {};
 const badges = {};
 const bodies = {};
 
@@ -225,7 +243,9 @@ function drawForm() {
     bodies[id] = h('div', { class: 'body' }, build());
     const d = h('details', { open: open.has(id), 'data-section': id, ontoggle: () => { if (d.open) open.add(id); else open.delete(id); } },
       h('summary', {}, h('h2', {}, t[title]), badges[id]), bodies[id]);
-    return d;
+    const word = HAS_DEFAULTS.includes(id) ? t.restore : t.clear;
+    parts[id] = h('div', { class: HAS_DEFAULTS.includes(id) ? 'part wide' : 'part' }, d, h('button', { type: 'button', class: 'clear', 'aria-label': `${word}: ${t[title]}`, onclick: () => clearPart(id) }, word));
+    return parts[id];
   }));
 }
 
@@ -236,15 +256,17 @@ function redraw(id) {
 /* ---------- page ---------- */
 
 function update() {
-  store.set('carsearch', JSON.stringify(state));
+  const any = Object.keys(changed(state)).length > 0;
+  if (any) store.set('carsearch', JSON.stringify(state)); else store.remove('carsearch'); // nothing chosen, nothing kept
+  for (const b of document.querySelectorAll('[data-reset]')) b.hidden = !any;
   const line = summary(state, lang);
-  const known = results.cars(), any = known.length > 0;
-  $('known').hidden = !any;
+  const known = results.cars();
+  $('known').hidden = !known.length;
   for (const r of document.querySelectorAll('[name="mode"]')) r.checked = r.value === mode;
-  $('prompt').textContent = buildPrompt(state, lang, { known, mode: any ? mode : 'new' });
-  $('count').textContent = any ? String(known.filter((c) => !c.hidden).length) : '';
+  $('prompt').textContent = buildPrompt(state, lang, { known, mode: known.length ? mode : 'new' });
+  $('count').textContent = known.length ? String(known.filter((c) => !c.hidden).length) : '';
   for (const e of document.querySelectorAll('[data-summary]')) e.textContent = line;
-  for (const [id, , count] of SECTIONS) { const n = count(); badges[id].textContent = n ? t.chosen(n) : ''; }
+  for (const [id, , count] of SECTIONS) { const n = count(); badges[id].textContent = n ? t.chosen(n) : ''; parts[id].classList.toggle('chosen', differs(...KEYS[id]) > 0); }
   warnings.forEach((f) => f());
 }
 
@@ -302,10 +324,18 @@ const copyPrompt = () => { update(); return copy($('prompt').textContent, t.copi
 for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', copyPrompt);
 $('agents').append(...D.AGENTS.map(([name, url]) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', onclick: copyPrompt }, name)));
 $('share').addEventListener('click', () => copy(`${location.origin}${location.pathname}#f.${encode(changed(state))}`, t.shared));
-$('reset').addEventListener('click', () => replaceState(null, t.resetDone));
+for (const b of document.querySelectorAll('[data-reset]')) b.addEventListener('click', () => replaceState(null, t.resetDone));
 addEventListener('hashchange', () => {
   if (readLink()) { draw(); show('search', true); } else if (location.hash === '#results') show('results', true); else if (location.hash === '#search') show('search', true);
 });
+
+// Another tab or the privacy page changed what is stored: read it again before this tab overwrites it.
+let stale = false;
+const refresh = () => { if (stale && !document.hidden) location.reload(); };
+addEventListener('storage', (e) => { if (e.key === null || ['carsearch', 'carsearch-results'].includes(e.key)) stale = true; });
+addEventListener('focus', refresh);
+document.addEventListener('visibilitychange', refresh);
+addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 
 draw();
 show(location.hash === '#results' ? 'results' : 'search');
