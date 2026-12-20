@@ -1,0 +1,70 @@
+<h1>Guide</h1>
+<p class="lead">Carsearch writes a search request for an AI agent and keeps track of what it finds. The site does no searching itself. Your agent does that, for example ChatGPT, Claude, Gemini, Perplexity or Le Chat.</p>
+
+<h2 id="steps">In four steps</h2>
+<ol>
+<li>Pick your filters under <a href="/en/">Search</a>. The prompt changes as you go.</li>
+<li>Copy the prompt and paste it into your agent. Turn on web search there.</li>
+<li>Copy the whole answer and paste it under <a href="/en/#results">Results</a>.</li>
+<li>Have the cars checked again after a few days. You will see which ones are sold or cheaper.</li>
+</ol>
+
+<h2 id="filters">Setting filters</h2>
+<p>Anything you leave empty does not count. Start broad and tighten things only when you get too many cars.</p>
+<h3>Requirements and preferences</h3>
+<p>Under Features, tap once for a requirement and twice for a preference. A car without a requirement is dropped. A preference is a plus.</p>
+<div class="chips"><span class="chip-btn" data-state="must">Tow bar <span class="tag">required</span></span><span class="chip-btn" data-state="nice">Apple CarPlay <span class="tag">preferred</span></span><span class="chip-btn">Panoramic roof</span></div>
+<h3>Several models and makes</h3>
+<p>Pick a make and tap every model you like, for example Golf, Polo and T-Roc. Pick no model and the whole make counts. For a second make, choose Add another make.</p>
+<h3>Near misses</h3>
+<p>Under Sorting and results you can ask for cars that just miss your requirements. Your agent lists them separately and says what differs.</p>
+<h3>Sorting</h3>
+<p>Best value compares the asking price with similar cars. You can also sort by price, mileage, year, distance, running costs or newest listing, with a second order after that.</p>
+
+<h2 id="agent">Letting your agent search</h2>
+<p>Your agent must be able to open web pages. If you can choose between a quick answer and in-depth research, take in-depth research. It takes longer, but the agent looks at more listings.</p>
+<p>Some car sites keep agents out. The prompt then asks for a search engine instead. Those cars get the status Not checked, so open the link yourself.</p>
+
+<h2 id="paste">Pasting the answer back</h2>
+<p>At the end of the answer there is a block of data. Feel free to copy the whole answer, because the app picks out the block. You then see how many cars were new, updated, sold or duplicate. If it looks wrong, choose Undo.</p>
+
+<h2 id="status">What each status means</h2>
+<dl class="statuses">
+<dt data-status="for_sale"><span class="status">For sale</span></dt><dd>The agent opened the listing and the car is still for sale.</dd>
+<dt data-status="reserved"><span class="status">Reserved</span></dt><dd>Someone got there first, but the sale is not final yet.</dd>
+<dt data-status="sold"><span class="status">Sold</span></dt><dd>The listing says so. The car moves to Sold or gone.</dd>
+<dt data-status="gone"><span class="status">Listing gone</span></dt><dd>The page no longer exists. Usually the car has been sold.</dd>
+<dt data-status="unknown"><span class="status">Not checked</span></dt><dd>The agent could not open the page. Have a look yourself.</dd>
+</dl>
+<p>If a car is on several sites, each link has its own status, listing date and check date.</p>
+
+<h2 id="duplicates">Duplicate cars</h2>
+<p>The app keeps one entry per car. It recognises a car by its licence plate or by the number of the listing. Without those, it compares make, model, year and fuel, a mileage within 250 km and a price within 15%.</p>
+<p>Two cars with different licence plates are never merged.</p>
+
+<h2 id="update">Keeping your list up to date</h2>
+<p>Once you have cars, you choose next to your prompt what the agent should do:</p>
+<ul>
+<li>find new cars and recheck the ones you have</li>
+<li>only find new cars</li>
+<li>only recheck the ones you have</li>
+</ul>
+<p>Choose Hide for a car you do not want. The prompt then asks your agent to skip it. Save keeps your favourites apart. If a car has become cheaper, the old price is shown crossed out.</p>
+
+<h2 id="device">Moving to another device</h2>
+<p>Your filters and cars are only in your own browser. Under your results, choose Copy data and paste it under Results on the other device. Share your filters with Copy link. For Excel there is Download CSV.</p>
+<p>When you paste the prompt into an agent, that service receives your filters and the cars listed in the prompt.</p>
+
+<h2 id="problems">If something goes wrong</h2>
+<h3>No cars found in the answer</h3>
+<p>The data block is missing. Ask your agent: "Give only the JSON block in the requested format." Then paste that answer.</p>
+<h3>The answer was cut off</h3>
+<p>The cars that were complete are in your list. Ask your agent for the rest and paste that too. Duplicates are merged.</p>
+<h3>The agent says it cannot search</h3>
+<p>Turn on web search or use another agent. Without the web, an agent sometimes makes up cars that do not exist.</p>
+<h3>Your list is empty</h3>
+<p>This happens when browser data is cleared or when you use a private window. Safari also clears data when you do not visit the site for a week. Make a copy now and then with Copy data.</p>
+
+<h2 id="buying">Before you buy</h2>
+<p>An agent can get things wrong. Always open the listing yourself, and tap the licence plate to look the car up with the RDW, the Dutch vehicle authority. Never pay in advance for a car you have not seen.</p>
+<p><a class="copy" href="/en/">Build your search</a></p>

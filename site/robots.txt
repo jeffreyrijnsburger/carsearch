@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://carsearch.infamust.com/sitemap.xml

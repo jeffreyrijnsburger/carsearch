@@ -1,0 +1,8 @@
+__pycache__/
+/dist/
+/test/out/
+# written by build.py, only used to render images
+/test/images.html
+/test/icon.html
+# personal scripts for reaching one's own server
+/deploy/local/

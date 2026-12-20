@@ -1,0 +1,70 @@
+<h1>Handleiding</h1>
+<p class="lead">Carsearch maakt een zoekopdracht voor een AI-agent en houdt bij wat die vindt. De site zoekt zelf niet. Dat doet jouw agent, bijvoorbeeld ChatGPT, Claude, Gemini, Perplexity of Le Chat.</p>
+
+<h2 id="stappen">In vier stappen</h2>
+<ol>
+<li>Kies je filters bij <a href="/">Zoekopdracht</a>. De prompt past zich meteen aan.</li>
+<li>Kopieer de prompt en plak hem in je agent. Zet daar zoeken op internet aan.</li>
+<li>Kopieer het hele antwoord en plak het bij <a href="/#results">Resultaten</a>.</li>
+<li>Laat de auto's na een paar dagen opnieuw controleren. Zo zie je wat verkocht of goedkoper is.</li>
+</ol>
+
+<h2 id="filters">Filters instellen</h2>
+<p>Alles wat je leeg laat, telt niet mee. Begin dus ruim en maak het pas strenger als je te veel auto's krijgt.</p>
+<h3>Eisen en wensen</h3>
+<p>Bij Opties tik je één keer voor een eis en twee keer voor een wens. Een auto zonder de eis valt af. Een wens is een pluspunt.</p>
+<div class="chips"><span class="chip-btn" data-state="must">Trekhaak <span class="tag">eis</span></span><span class="chip-btn" data-state="nice">Apple CarPlay <span class="tag">wens</span></span><span class="chip-btn">Panoramadak</span></div>
+<h3>Meer modellen en merken</h3>
+<p>Kies een merk en tik alle modellen aan die je wilt, bijvoorbeeld Golf, Polo en T-Roc. Kies je geen model, dan telt het hele merk mee. Wil je ook een ander merk, kies dan Nog een merk toevoegen.</p>
+<h3>Net buiten je eisen</h3>
+<p>Zet onder Sortering en resultaat de optie aan voor auto's die net buiten je eisen vallen. Je agent toont ze apart en noemt wat er afwijkt.</p>
+<h3>Sorteren</h3>
+<p>Beste koop vergelijkt de vraagprijs met soortgelijke auto's. Je kunt ook sorteren op prijs, kilometerstand, bouwjaar, afstand, maandlasten of de nieuwste advertentie, met een tweede volgorde erachter.</p>
+
+<h2 id="agent">Je agent laten zoeken</h2>
+<p>Je agent moet webpagina's kunnen openen. Kun je kiezen tussen een snel antwoord en uitgebreid onderzoek, neem dan uitgebreid onderzoek. Dat duurt langer, maar de agent bekijkt meer advertenties.</p>
+<p>Sommige autosites laten geen agents toe. De prompt vraagt dan om via een zoekmachine te zoeken. Die auto's krijgen de status Niet gecontroleerd, dus open zelf de link.</p>
+
+<h2 id="plakken">Het antwoord terugplakken</h2>
+<p>Onderaan het antwoord staat een blok met gegevens. Kopieer gerust het hele antwoord, want de app haalt het blok eruit. Daarna zie je hoeveel auto's nieuw, bijgewerkt, verkocht of dubbel waren. Klopt het niet, kies dan Ongedaan maken.</p>
+
+<h2 id="status">Wat de statussen betekenen</h2>
+<dl class="statuses">
+<dt data-status="for_sale"><span class="status">Te koop</span></dt><dd>De agent opende de advertentie en de auto staat nog te koop.</dd>
+<dt data-status="reserved"><span class="status">Gereserveerd</span></dt><dd>Iemand is je voor, maar de koop is nog niet rond.</dd>
+<dt data-status="sold"><span class="status">Verkocht</span></dt><dd>Dat staat in de advertentie. De auto verhuist naar Verkocht of weg.</dd>
+<dt data-status="gone"><span class="status">Advertentie weg</span></dt><dd>De pagina bestaat niet meer. Meestal is de auto verkocht.</dd>
+<dt data-status="unknown"><span class="status">Niet gecontroleerd</span></dt><dd>De agent kon de pagina niet openen. Kijk zelf even.</dd>
+</dl>
+<p>Staat een auto op meer sites, dan heeft elke link een eigen status, plaatsingsdatum en controledatum.</p>
+
+<h2 id="dubbel">Dubbele auto's</h2>
+<p>De app maakt van elke auto één regel. Hij herkent een auto aan het kenteken of aan het nummer van de advertentie. Ontbreken die, dan kijkt hij naar merk, model, bouwjaar en brandstof, een kilometerstand die hooguit 250 km scheelt en een prijs die hooguit 15% scheelt.</p>
+<p>Twee auto's met een verschillend kenteken worden nooit samengevoegd.</p>
+
+<h2 id="bijhouden">Je lijst bijhouden</h2>
+<p>Zodra je auto's hebt, kies je bij je prompt wat de agent moet doen:</p>
+<ul>
+<li>nieuwe auto's zoeken en de bekende controleren</li>
+<li>alleen nieuwe auto's zoeken</li>
+<li>alleen de bekende auto's controleren</li>
+</ul>
+<p>Kies Verberg bij een auto die je niet wilt. De prompt vraagt je agent dan om hem over te slaan. Met Bewaar zet je favorieten apart. Is een auto goedkoper geworden, dan staat de oude prijs er doorgestreept bij.</p>
+
+<h2 id="apparaat">Naar een ander apparaat</h2>
+<p>Je filters en auto's staan alleen in je eigen browser. Kies onder je resultaten Kopieer gegevens en plak ze op het andere apparaat bij Resultaten. Je filters deel je met Kopieer link. Voor Excel is er Download CSV.</p>
+<p>Plak je de prompt in een agent, dan krijgt die dienst je filters en de auto's die in de prompt staan.</p>
+
+<h2 id="problemen">Als er iets misgaat</h2>
+<h3>Geen auto's gevonden in het antwoord</h3>
+<p>Het gegevensblok ontbreekt. Vraag je agent: "Geef alleen het JSON-blok in het gevraagde formaat." Plak dat antwoord opnieuw.</p>
+<h3>Het antwoord is afgekapt</h3>
+<p>De auto's die compleet waren, staan in je lijst. Vraag je agent om de rest en plak die erachteraan. Dubbele auto's worden samengevoegd.</p>
+<h3>De agent zegt dat hij niet kan zoeken</h3>
+<p>Zet zoeken op internet aan of gebruik een andere agent. Zonder internet verzint een agent soms auto's die niet bestaan.</p>
+<h3>Je lijst is leeg</h3>
+<p>Dat gebeurt als je browsergegevens zijn gewist of als je een privévenster gebruikt. Safari wist gegevens ook als je de site een week niet bezoekt. Maak af en toe een kopie met Kopieer gegevens.</p>
+
+<h2 id="kopen">Voordat je koopt</h2>
+<p>Een agent kan zich vergissen. Open altijd zelf de advertentie en tik op het kenteken om de auto bij de RDW te bekijken. Betaal niets vooruit voor een auto die je niet hebt gezien.</p>
+<p><a class="copy" href="/">Maak je zoekopdracht</a></p>

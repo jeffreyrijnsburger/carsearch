@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide: find a used car with an AI agent | Carsearch</title>
+<meta name="description" content="How to find a used car with an AI agent: pick filters, copy the prompt, paste the answer back and keep track of which cars are sold or cheaper.">
+<link rel="canonical" href="https://carsearch.infamust.com/en/guide/">
+<link rel="alternate" hreflang="nl" href="https://carsearch.infamust.com/handleiding/">
+<link rel="alternate" hreflang="en" href="https://carsearch.infamust.com/en/guide/">
+<link rel="alternate" hreflang="x-default" href="https://carsearch.infamust.com/handleiding/">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0f1113">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Carsearch">
+<meta property="og:title" content="Guide: find a used car with an AI agent | Carsearch">
+<meta property="og:description" content="How to find a used car with an AI agent: pick filters, copy the prompt, paste the answer back and keep track of which cars are sold or cheaper.">
+<meta property="og:url" content="https://carsearch.infamust.com/en/guide/">
+<meta property="og:locale" content="en_GB">
+<meta property="og:image" content="https://carsearch.infamust.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/boot.js"></script>
+<link rel="stylesheet" href="/styles.css">
+
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Guide: find a used car with an AI agent", "description": "How to find a used car with an AI agent: pick filters, copy the prompt, paste the answer back and keep track of which cars are sold or cheaper.", "inLanguage": "en", "url": "https://carsearch.infamust.com/en/guide/", "image": "https://carsearch.infamust.com/og.png", "isPartOf": {"@type": "WebSite", "name": "Carsearch", "url": "https://carsearch.infamust.com/"}}</script>
+</head>
+<body>
+<header class="top">
+  <a class="home" href="/en/"><svg class="neon logo" viewBox="6 8 729 120" role="img" aria-label="Carsearch"><g class="tube car"><path d="M40 88H28Q16 88 16 76V68Q16 58 27 55L57 48L82 27Q89 21 98 21H126Q135 21 142 27L167 48L203 55Q222 59 222 75V77Q222 88 211 88H201M85 88H139M73 48L92 33H108V48ZM120 48V33H126Q131 33 135 36L149 48Z"/><path d="M78 88A16 16 0 1 1 46 88A16 16 0 1 1 78 88"/></g><g class="core car" aria-hidden="true"><path d="M40 88H28Q16 88 16 76V68Q16 58 27 55L57 48L82 27Q89 21 98 21H126Q135 21 142 27L167 48L203 55Q222 59 222 75V77Q222 88 211 88H201M85 88H139M73 48L92 33H108V48ZM120 48V33H126Q131 33 135 36L149 48Z"/><path d="M78 88A16 16 0 1 1 46 88A16 16 0 1 1 78 88"/></g><g class="tube lens"><path d="M190 85A20 20 0 1 1 150 85A20 20 0 1 1 190 85M185 99L203 117"/></g><g class="core lens" aria-hidden="true"><path d="M190 85A20 20 0 1 1 150 85A20 20 0 1 1 190 85M185 99L203 117"/></g><g class="tube car"><path d="M34 6A20 20 0 1 0 34 34" transform="translate(250.0 50) scale(1.15)"/><path d="M40 20A20 20 0 1 1 0 20A20 20 0 1 1 40 20M40 0V40" transform="translate(308.6 50) scale(1.15)"/><path d="M0 0V40M0 17A17 17 0 0 1 17 0H20" transform="translate(371.9 50) scale(1.15)"/></g><g class="core car" aria-hidden="true"><path d="M34 6A20 20 0 1 0 34 34" transform="translate(250.0 50) scale(1.15)"/><path d="M40 20A20 20 0 1 1 0 20A20 20 0 1 1 40 20M40 0V40" transform="translate(308.6 50) scale(1.15)"/><path d="M0 0V40M0 17A17 17 0 0 1 17 0H20" transform="translate(371.9 50) scale(1.15)"/></g><g class="tube lens"><path d="M28 6C25 2 21 0 15 0C6 0 1 4 1 10C1 17 7 18.500 15 20C23 21.500 29 23 29 30C29 36 24 40 15 40C8 40 3 38 0 33" transform="translate(412.1 50) scale(1.15)"/><path d="M0 20H40A20 20 0 1 0 33 35" transform="translate(462.8 50) scale(1.15)"/><path d="M40 20A20 20 0 1 1 0 20A20 20 0 1 1 40 20M40 0V40" transform="translate(526.0 50) scale(1.15)"/><path d="M0 0V40M0 17A17 17 0 0 1 17 0H20" transform="translate(589.2 50) scale(1.15)"/><path d="M34 6A20 20 0 1 0 34 34" transform="translate(629.5 50) scale(1.15)"/><path d="M0 -22V40M0 18A18 18 0 0 1 36 18V40" transform="translate(688.1 50) scale(1.15)"/></g><g class="core lens" aria-hidden="true"><path d="M28 6C25 2 21 0 15 0C6 0 1 4 1 10C1 17 7 18.500 15 20C23 21.500 29 23 29 30C29 36 24 40 15 40C8 40 3 38 0 33" transform="translate(412.1 50) scale(1.15)"/><path d="M0 20H40A20 20 0 1 0 33 35" transform="translate(462.8 50) scale(1.15)"/><path d="M40 20A20 20 0 1 1 0 20A20 20 0 1 1 40 20M40 0V40" transform="translate(526.0 50) scale(1.15)"/><path d="M0 0V40M0 17A17 17 0 0 1 17 0H20" transform="translate(589.2 50) scale(1.15)"/><path d="M34 6A20 20 0 1 0 34 34" transform="translate(629.5 50) scale(1.15)"/><path d="M0 -22V40M0 18A18 18 0 0 1 36 18V40" transform="translate(688.1 50) scale(1.15)"/></g></svg></a>
+  <nav class="nav">
+    <a href="/en/#search" data-view="search">Search</a>
+    <a href="/en/#results" data-view="results">Results <span class="count" id="count"></span></a>
+    <a href="/en/guide/" aria-current="page">Guide</a>
+  </nav>
+  <div class="tools">
+    <div class="langs" role="group" aria-label="Language"><a href="/handleiding/" hreflang="nl" lang="nl" aria-label="Nederlands">NL</a><a href="/en/guide/" hreflang="en" lang="en" aria-label="English" aria-current="page">EN</a></div>
+    <button type="button" id="theme" class="theme" aria-label="Neon or daylight" title="Neon or daylight"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+  </div>
+</header>
+
+<main class="guide">
+<nav class="toc" aria-label="On this page"><span class="label">On this page</span><ul><li><a href="#steps">In four steps</a></li><li><a href="#filters">Setting filters</a></li><li><a href="#agent">Letting your agent search</a></li><li><a href="#paste">Pasting the answer back</a></li><li><a href="#status">What each status means</a></li><li><a href="#duplicates">Duplicate cars</a></li><li><a href="#update">Keeping your list up to date</a></li><li><a href="#device">Moving to another device</a></li><li><a href="#problems">If something goes wrong</a></li><li><a href="#buying">Before you buy</a></li></ul></nav>
+<article>
+<h1>Guide</h1>
+<p class="lead">Carsearch writes a search request for an AI agent and keeps track of what it finds. The site does no searching itself. Your agent does that, for example ChatGPT, Claude, Gemini, Perplexity or Le Chat.</p>
+
+<h2 id="steps">In four steps</h2>
+<ol>
+<li>Pick your filters under <a href="/en/">Search</a>. The prompt changes as you go.</li>
+<li>Copy the prompt and paste it into your agent. Turn on web search there.</li>
+<li>Copy the whole answer and paste it under <a href="/en/#results">Results</a>.</li>
+<li>Have the cars checked again after a few days. You will see which ones are sold or cheaper.</li>
+</ol>
+
+<h2 id="filters">Setting filters</h2>
+<p>Anything you leave empty does not count. Start broad and tighten things only when you get too many cars.</p>
+<h3>Requirements and preferences</h3>
+<p>Under Features, tap once for a requirement and twice for a preference. A car without a requirement is dropped. A preference is a plus.</p>
+<div class="chips"><span class="chip-btn" data-state="must">Tow bar <span class="tag">required</span></span><span class="chip-btn" data-state="nice">Apple CarPlay <span class="tag">preferred</span></span><span class="chip-btn">Panoramic roof</span></div>
+<h3>Several models and makes</h3>
+<p>Pick a make and tap every model you like, for example Golf, Polo and T-Roc. Pick no model and the whole make counts. For a second make, choose Add another make.</p>
+<h3>Near misses</h3>
+<p>Under Sorting and results you can ask for cars that just miss your requirements. Your agent lists them separately and says what differs.</p>
+<h3>Sorting</h3>
+<p>Best value compares the asking price with similar cars. You can also sort by price, mileage, year, distance, running costs or newest listing, with a second order after that.</p>
+
+<h2 id="agent">Letting your agent search</h2>
+<p>Your agent must be able to open web pages. If you can choose between a quick answer and in-depth research, take in-depth research. It takes longer, but the agent looks at more listings.</p>
+<p>Some car sites keep agents out. The prompt then asks for a search engine instead. Those cars get the status Not checked, so open the link yourself.</p>
+
+<h2 id="paste">Pasting the answer back</h2>
+<p>At the end of the answer there is a block of data. Feel free to copy the whole answer, because the app picks out the block. You then see how many cars were new, updated, sold or duplicate. If it looks wrong, choose Undo.</p>
+
+<h2 id="status">What each status means</h2>
+<dl class="statuses">
+<dt data-status="for_sale"><span class="status">For sale</span></dt><dd>The agent opened the listing and the car is still for sale.</dd>
+<dt data-status="reserved"><span class="status">Reserved</span></dt><dd>Someone got there first, but the sale is not final yet.</dd>
+<dt data-status="sold"><span class="status">Sold</span></dt><dd>The listing says so. The car moves to Sold or gone.</dd>
+<dt data-status="gone"><span class="status">Listing gone</span></dt><dd>The page no longer exists. Usually the car has been sold.</dd>
+<dt data-status="unknown"><span class="status">Not checked</span></dt><dd>The agent could not open the page. Have a look yourself.</dd>
+</dl>
+<p>If a car is on several sites, each link has its own status, listing date and check date.</p>
+
+<h2 id="duplicates">Duplicate cars</h2>
+<p>The app keeps one entry per car. It recognises a car by its licence plate or by the number of the listing. Without those, it compares make, model, year and fuel, a mileage within 250 km and a price within 15%.</p>
+<p>Two cars with different licence plates are never merged.</p>
+
+<h2 id="update">Keeping your list up to date</h2>
+<p>Once you have cars, you choose next to your prompt what the agent should do:</p>
+<ul>
+<li>find new cars and recheck the ones you have</li>
+<li>only find new cars</li>
+<li>only recheck the ones you have</li>
+</ul>
+<p>Choose Hide for a car you do not want. The prompt then asks your agent to skip it. Save keeps your favourites apart. If a car has become cheaper, the old price is shown crossed out.</p>
+
+<h2 id="device">Moving to another device</h2>
+<p>Your filters and cars are only in your own browser. Under your results, choose Copy data and paste it under Results on the other device. Share your filters with Copy link. For Excel there is Download CSV.</p>
+<p>When you paste the prompt into an agent, that service receives your filters and the cars listed in the prompt.</p>
+
+<h2 id="problems">If something goes wrong</h2>
+<h3>No cars found in the answer</h3>
+<p>The data block is missing. Ask your agent: "Give only the JSON block in the requested format." Then paste that answer.</p>
+<h3>The answer was cut off</h3>
+<p>The cars that were complete are in your list. Ask your agent for the rest and paste that too. Duplicates are merged.</p>
+<h3>The agent says it cannot search</h3>
+<p>Turn on web search or use another agent. Without the web, an agent sometimes makes up cars that do not exist.</p>
+<h3>Your list is empty</h3>
+<p>This happens when browser data is cleared or when you use a private window. Safari also clears data when you do not visit the site for a week. Make a copy now and then with Copy data.</p>
+
+<h2 id="buying">Before you buy</h2>
+<p>An agent can get things wrong. Always open the listing yourself, and tap the licence plate to look the car up with the RDW, the Dutch vehicle authority. Never pay in advance for a car you have not seen.</p>
+<p><a class="copy" href="/en/">Build your search</a></p>
+</article>
+</main>
+
+<footer><p>Your filters and cars stay in your browser. This site stores nothing and is not affiliated with the websites it mentions.</p></footer>
+</body>
+</html>
