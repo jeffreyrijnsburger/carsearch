@@ -34,7 +34,9 @@ Carsearch zoekt zelf niet en is niet verbonden aan de genoemde autosites.
 **Bijhouden**
 
 - Eén regel per auto, ook als hij op meer sites staat of als je hem twee keer plakt
+- Een knop naar de resultaten zodra je een prompt kopieert, en één knop die het antwoord plakt en verwerkt
 - Bij elke link een eigen status, prijs, plaatsingsdatum en controledatum
+- De datum waarop elke auto aan je lijst is toegevoegd
 - Prijsverlagingen, met de oude prijs doorgestreept
 - Auto's markeren als favoriet of als niet voor jou, met een reden. De volgende prompt geeft dat door, zodat de agent je smaak leert kennen
 - Zoeken en filteren in je resultaten op model, prijs, kilometerstand, bouwjaar, brandstof, transmissie, aanbieder en website

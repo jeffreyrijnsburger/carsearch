@@ -80,12 +80,12 @@
         <label class="check"><input type="radio" name="mode" value="new"><span>Only find new ones</span></label>
         <label class="check"><input type="radio" name="mode" value="check"><span>Only recheck these</span></label>
       </fieldset>
-      <button type="button" class="copy" data-copy>Copy prompt</button>
+      <div class="go"><button type="button" class="copy" data-copy>Copy prompt</button><a href="#results" class="next" data-next hidden>Go to results</a></div>
       <pre id="prompt" tabindex="0" aria-labelledby="prompt-title"></pre>
       <div class="agents">
         <span class="label">Copy and open</span>
         <div id="agents"></div>
-        <p class="hint">Paste the prompt into the text box there and turn on web search. <a href="#results">Got an answer? Paste it under Results.</a></p>
+        <p class="hint">Paste the prompt into the text box there and turn on web search.</p>
       </div>
     </section>
   </div>
@@ -112,6 +112,7 @@
 
 <div class="bar">
   <a href="#result">View prompt</a>
+  <a href="#results" class="next" data-next hidden>Go to results</a>
   <button type="button" class="copy" data-copy>Copy prompt</button>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

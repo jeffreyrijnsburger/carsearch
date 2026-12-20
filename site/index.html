@@ -80,12 +80,12 @@
         <label class="check"><input type="radio" name="mode" value="new"><span>Alleen nieuwe zoeken</span></label>
         <label class="check"><input type="radio" name="mode" value="check"><span>Alleen bekende controleren</span></label>
       </fieldset>
-      <button type="button" class="copy" data-copy>Kopieer prompt</button>
+      <div class="go"><button type="button" class="copy" data-copy>Kopieer prompt</button><a href="#results" class="next" data-next hidden>Ga naar resultaten</a></div>
       <pre id="prompt" tabindex="0" aria-labelledby="prompt-title"></pre>
       <div class="agents">
         <span class="label">Kopieer en open</span>
         <div id="agents"></div>
-        <p class="hint">Plak de prompt daar in het tekstvak en zet zoeken op internet aan. <a href="#results">Antwoord gekregen? Plak het bij Resultaten.</a></p>
+        <p class="hint">Plak de prompt daar in het tekstvak en zet zoeken op internet aan.</p>
       </div>
     </section>
   </div>
@@ -112,6 +112,7 @@
 
 <div class="bar">
   <a href="#result">Bekijk prompt</a>
+  <a href="#results" class="next" data-next hidden>Ga naar resultaten</a>
   <button type="button" class="copy" data-copy>Kopieer prompt</button>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

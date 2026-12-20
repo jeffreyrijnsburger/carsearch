@@ -38,6 +38,9 @@ export function summary(s, lang) {
 }
 
 // mode: 'both' = find new cars and recheck known ones, 'new' = only new ones, 'check' = only recheck
+// Pasting the prompt instead of the answer is an easy mistake. Both prompts contain this sentence.
+export const isPrompt = (text) => /Ik plak het terug in mijn app|I paste it back into my app/.test(text);
+
 export function buildPrompt(s, lang, { known = [], mode = 'both', now = new Date() } = {}) {
   const nl = lang === 'nl';
   const i = nl ? 1 : 2;

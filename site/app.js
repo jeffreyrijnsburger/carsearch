@@ -309,17 +309,25 @@ async function copy(text, done) {
 let mode = ['both', 'new', 'check'].includes(store.get('carsearch-mode')) ? store.get('carsearch-mode') : 'both';
 for (const r of document.querySelectorAll('[name="mode"]')) r.addEventListener('change', () => { mode = r.value; store.set('carsearch-mode', mode); update(); });
 
-const results = createResults({ toast, copy, changed: () => update(), checkPrompt: () => buildPrompt(state, lang, { known: results.cars(), mode: 'check' }) });
+const results = createResults({ toast, copy, changed: () => update(), checkPrompt: () => buildPrompt(state, lang, { known: results.cars(), mode: 'check' }), processed: () => setCopied(false) });
+
+// After copying, the next step gets its own button. The history entry remembers it, because a phone often reloads the page when you come back from your agent.
+function setCopied(on) {
+  if (on !== Boolean(history.state?.copied)) history.replaceState(on ? { copied: true } : null, '');
+  for (const e of document.querySelectorAll('[data-next]')) e.hidden = !on;
+  document.querySelector('.bar [href="#result"]').hidden = on;
+}
 
 function show(view, focus) {
   for (const v of ['search', 'results']) $(v).hidden = v !== view;
   for (const a of document.querySelectorAll('.nav [data-view]')) if (a.dataset.view === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   document.querySelector('.langs a:not([aria-current])').hash = view === 'results' ? 'results' : '';
   document.body.dataset.view = view;
-  if (focus) { scrollTo(0, 0); if (view === 'results') $('answer').focus({ preventScroll: true }); }
+  if (focus) { scrollTo(0, 0); // On a phone, the text box would open the keyboard.
+    if (view === 'results') $(matchMedia('(pointer: coarse)').matches ? 'process' : 'answer').focus({ preventScroll: true }); }
 }
 
-const copyPrompt = () => { update(); return copy($('prompt').textContent, t.copied); };
+const copyPrompt = () => { update(); setCopied(true); return copy($('prompt').textContent, t.copied); };
 
 for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', copyPrompt);
 $('agents').append(...D.AGENTS.map(([name, url]) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer', onclick: copyPrompt }, name)));
@@ -338,4 +346,5 @@ document.addEventListener('visibilitychange', refresh);
 addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
 
 draw();
+setCopied(Boolean(history.state?.copied));
 show(location.hash === '#results' ? 'results' : 'search');

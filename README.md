@@ -36,7 +36,9 @@ Carsearch does no searching itself and is not connected to the car sites it ment
 **Keeping track**
 
 - One entry per car, also when it is on several sites or pasted twice
+- A button to the results as soon as you copy a prompt, and one button that pastes and processes the answer
 - A status, price, listing date and check date for every link
+- The date each car was added to your list
 - Price drops, with the old price crossed out
 - Mark cars as a favourite or as not for you, with a reason. The next prompt passes this on, so the agent learns your taste
 - Search and filter within your results by model, price, mileage, year, fuel, transmission, seller and site

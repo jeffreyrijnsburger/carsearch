@@ -1,6 +1,7 @@
 // The Results page: paste an answer, see one list of cars.
 import * as D from './data.js';
 import { h, $, store } from './dom.js';
+import { isPrompt } from './prompt.js';
 import { ACTIVE, cleanDb, dutchPlate, emptyDb, exportAnswer, merge, overall, parseAnswer, plain } from './results.js';
 
 const KEY = 'carsearch-results';
@@ -14,7 +15,7 @@ const inView = {
 
 const NO_FILTER = { q: '', name: '', fuel: '', gear: '', seller: '', site: '', price: '', km: '', year: '', fresh: false, cheaper: false };
 
-export function createResults({ toast, copy, changed, checkPrompt }) {
+export function createResults({ toast, copy, changed, checkPrompt, processed }) {
   let db = emptyDb();
   try { db = cleanDb(JSON.parse(store.get(KEY) || 'null')); } catch { /* damaged save: start empty */ }
   let lang = 'nl', t = D.UI.nl, view = 'active', fresh = new Set();
@@ -28,6 +29,8 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
   const eur = (v) => (lang === 'nl' ? `€\u00a0${num(v)}` : `€${num(v)}`);
   const day = (iso) => new Intl.DateTimeFormat(lang === 'nl' ? 'nl-NL' : 'en-GB', { day: 'numeric', month: 'short', year: iso.slice(0, 4) === String(new Date().getFullYear()) ? undefined : 'numeric', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
   const today = () => new Date().toLocaleDateString('sv');
+  const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return d.toLocaleDateString('sv'); };
+  const added = (iso) => t.added(iso === today() ? t.today : iso === yesterday() ? t.yesterday : day(iso));
 
   let full = false;
   const save = (next) => { db = next; if (db.cars.length || db.next > 1) full = !store.set(KEY, JSON.stringify(db)); else { store.remove(KEY); full = false; } finder(); list(); changed(); };
@@ -57,23 +60,29 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
   const filters = () => Object.keys(NO_FILTER).filter((k) => want[k] !== NO_FILTER[k]);
 
   function process() {
-    const { cars, cut } = parseAnswer($('answer').value, today());
+    const answer = $('answer').value, { cars, cut } = parseAnswer(answer, today());
     const out = $('outcome');
-    if (!cars.length) { out.className = 'hint warn'; out.textContent = t.noCars; return; }
+    if (!cars.length) { out.className = 'hint warn'; out.textContent = isPrompt(answer) ? t.isPrompt : t.noCars; label(); return; }
     const { db: next, stats } = merge(db, cars);
     const old = new Set(db.cars.map((c) => c.id));
     fresh = new Set(next.cars.filter((c) => !old.has(c.id)).map((c) => c.id));
     const line = [['added', t.stAdded], ['updated', t.stUpdated], ['sold', t.stSold], ['cheaper', t.stCheaper], ['duplicates', t.stDup]].filter(([k]) => stats[k]).map(([k, f]) => f(stats[k])).join(', ');
-    $('answer').value = '';
+    $('answer').value = ''; label();
     view = 'active'; want = { ...NO_FILTER }; stay.clear(); // a new car must not be filtered out of sight
     withUndo(next, line);
     out.className = cut ? 'hint warn' : 'hint done';
     out.textContent = cut ? `${line}. ${t.cut}` : `${line}.`;
+    processed();
+    out.scrollIntoView({ block: 'start' }); // the cars are below it
   }
+
+  // One button: it pastes while the text box is empty, and processes what is in there otherwise.
+  const canPaste = () => Boolean(navigator.clipboard?.readText) && !$('answer').value.trim();
+  const label = () => { $('process').textContent = canPaste() ? t.fromClip : t.process; };
 
   async function fromClipboard() {
     try { $('answer').value = await navigator.clipboard.readText(); } catch { $('outcome').className = 'hint warn'; $('outcome').textContent = t.clipFail; $('answer').focus(); return; }
-    process();
+    label(); process();
   }
 
   function reasonPicker(c) {
@@ -93,7 +102,7 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
         facts && h('p', {}, facts), where && h('p', { class: 'muted' }, where), c.note && h('p', { class: 'note' }, c.note),
         h('ul', { class: 'links' }, c.listings.map((l) => h('li', { 'data-status': l.status }, h('a', { href: l.url, target: '_blank', rel: 'noopener noreferrer' }, l.site),
           h('span', {}, [t.st[l.status], l.price && l.price !== c.price && eur(l.price), l.listed && t.listed(day(l.listed)), t.checked(day(l.checked))].filter(Boolean).join(', ')))))),
-      h('div', { class: 'price' }, h('strong', {}, c.price ? eur(c.price) : t.noPrice), c.price && top > c.price && h('s', {}, eur(top)), h('span', { class: 'status' }, t.st[s]), c.score && h('span', { class: 'muted' }, t.score(c.score))),
+      h('div', { class: 'price' }, h('strong', {}, c.price ? eur(c.price) : t.noPrice), c.price && top > c.price && h('s', {}, eur(top)), h('span', { class: 'status' }, t.st[s]), c.score && h('span', { class: 'muted' }, t.score(c.score)), h('time', { class: 'muted', datetime: c.firstSeen }, added(c.firstSeen))),
       h('div', { class: 'acts' },
         h('button', { type: 'button', class: 'chip-btn mark', 'data-act': 'star', 'data-state': c.star ? 'must' : '', 'aria-pressed': String(c.star), onclick: () => { stay.add(c.id); save(patch(c.id, { star: !c.star, hidden: false, reason: '' })); } }, h('span', { 'aria-hidden': 'true' }, c.star ? '♥' : '♡'), t.star),
         h('button', { type: 'button', class: 'chip-btn mark', 'data-act': 'no', 'data-state': c.hidden ? 'no' : '', 'aria-pressed': String(c.hidden), onclick: () => { stay.add(c.id); if (c.hidden) save(patch(c.id, { hidden: false, reason: '' })); else withUndo(patch(c.id, { hidden: true, star: false }), t.hiddenDone); } }, h('span', { 'aria-hidden': 'true' }, '✕'), t.hide),
@@ -145,7 +154,7 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
   function csv() {
     // A leading = + - @ would run as a formula in Excel.
     const cell = (v) => { let s = String(v ?? ''); if (/^[=+\-@\t]/.test(s)) s = `'${s}`; return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const rows = db.cars.filter((c) => !c.hidden).sort(order[sort]).map((c) => [t.st[overall(c)], c.title, dutchPlate(c.plate) || c.plate, c.price, c.year, c.km, tr(D.FUELS, c.fuel), c.gear && tr(D.GEARS, c.gear), c.hp, c.town, c.sellerName || (c.seller && tr(D.SELLERS, c.seller)), c.apk, c.score, listed(c), c.checked, c.listings.map((l) => l.url).join(' '), c.note]);
+    const rows = db.cars.filter((c) => !c.hidden).sort(order[sort]).map((c) => [t.st[overall(c)], c.title, dutchPlate(c.plate) || c.plate, c.price, c.year, c.km, tr(D.FUELS, c.fuel), c.gear && tr(D.GEARS, c.gear), c.hp, c.town, c.sellerName || (c.seller && tr(D.SELLERS, c.seller)), c.apk, c.score, listed(c), c.checked, c.firstSeen, c.listings.map((l) => l.url).join(' '), c.note]);
     const url = URL.createObjectURL(new Blob([`\ufeff${[t.csvHead, ...rows].map((r) => r.map(cell).join(';')).join('\r\n')}`], { type: 'text/csv;charset=utf-8' }));
     h('a', { href: url, download: `carsearch-${today()}.csv` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
@@ -158,8 +167,8 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
     pick.value = sort;
     $('results').replaceChildren(
       h('section', { class: 'paste' }, h('h1', {}, t.rTitle), h('p', {}, t.rIntro),
-        h('div', { class: 'field' }, h('label', { for: 'answer' }, t.pasteLabel), h('textarea', { id: 'answer', rows: 3, placeholder: t.pastePh, spellcheck: 'false', value: draft, onpaste: () => setTimeout(() => { if (parseAnswer($('answer').value, today()).cars.length) process(); }) })),
-        h('div', { class: 'row' }, h('button', { type: 'button', class: 'copy', onclick: process }, t.process), navigator.clipboard?.readText && h('button', { type: 'button', class: 'link', onclick: fromClipboard }, t.fromClip)),
+        h('div', { class: 'field' }, h('label', { for: 'answer' }, t.pasteLabel), h('textarea', { id: 'answer', rows: 3, placeholder: t.pastePh, spellcheck: 'false', value: draft, oninput: () => label(), onpaste: () => setTimeout(() => { if (isPrompt($('answer').value) || parseAnswer($('answer').value, today()).cars.length) process(); }) })),
+        h('div', { class: 'row' }, h('button', { type: 'button', class: 'copy', id: 'process', onclick: () => (canPaste() ? fromClipboard() : process()) })),
         h('p', { id: 'outcome', class: 'hint', role: 'status' })),
       h('p', { id: 'storage', class: 'warn', role: 'alert', hidden: true }, t.storageFull),
       h('div', { id: 'tools', class: 'results-tools' },
@@ -171,7 +180,7 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
       h('ul', { id: 'cars', class: 'car-list' }), h('p', { id: 'empty', class: 'empty' }),
       h('div', { class: 'row end' }, h('button', { type: 'button', class: 'link', onclick: () => copy(exportAnswer(db, today()), t.copiedData) }, t.copyData), h('button', { type: 'button', class: 'link', onclick: csv }, t.csv),
         h('button', { type: 'button', class: 'link', onclick: () => db.cars.length && withUndo(emptyDb(), t.clearedAll) }, t.clearAll)));
-    finder(); list();
+    label(); finder(); list();
   }
 
   return { draw, cars: () => db.cars };
