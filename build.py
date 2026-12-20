@@ -149,12 +149,12 @@ def home(lang):
         <label class="check"><input type="radio" name="mode" value="new"><span>{t['mNew']}</span></label>
         <label class="check"><input type="radio" name="mode" value="check"><span>{t['mCheck']}</span></label>
       </fieldset>
-      <button type="button" class="copy" data-copy>{t['copy']}</button>
+      <div class="go"><button type="button" class="copy" data-copy>{t['copy']}</button><a href="#results" class="next" data-next hidden>{t['toResults']}</a></div>
       <pre id="prompt" tabindex="0" aria-labelledby="prompt-title"></pre>
       <div class="agents">
         <span class="label">{t['openIn']}</span>
         <div id="agents"></div>
-        <p class="hint">{t['openNote']} <a href="#results">{t['afterCopy']}</a></p>
+        <p class="hint">{t['openNote']}</p>
       </div>
     </section>
   </div>
@@ -178,6 +178,7 @@ def home(lang):
 
 <div class="bar">
   <a href="#result">{t['view']}</a>
+  <a href="#results" class="next" data-next hidden>{t['toResults']}</a>
   <button type="button" class="copy" data-copy>{t['copy']}</button>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>

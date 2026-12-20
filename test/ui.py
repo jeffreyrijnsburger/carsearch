@@ -6,6 +6,13 @@ def call(m, path, body=None):
     r = urllib.request.Request('http://127.0.0.1:9517' + path, method=m, data=None if body is None else json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
     try: return json.load(urllib.request.urlopen(r, timeout=90))['value']
     except urllib.error.HTTPError as e: raise RuntimeError(e.read().decode()[:400])
+def until(f, seconds=5):
+    """Some things happen just after a click. Wait for the result, not for a fixed time."""
+    end = time.time() + seconds
+    while not f():
+        if time.time() > end: return False
+        time.sleep(.05)
+    return True
 fails = 0
 def ok(name, cond, info=''):
     global fails
@@ -49,22 +56,32 @@ try:
     js('scrollTo(0,0)'); shot('2-filled')
     open(out + '/prompt-nl.txt', 'w').write(p)
     click('//div[@class="langs"]/a[2]'); ok('English keeps filters', 'at most €15,000' in prompt() and 'Volkswagen Golf' in prompt()); open(out + '/prompt-en.txt', 'w').write(prompt()); click('//div[@class="langs"]/a[1]')
-    js('window.__c=[]; navigator.clipboard.writeText=async t=>{window.__c.push(t)}')
+    shown = lambda: js('return [...document.querySelectorAll("[data-next]")].filter(e=>e.offsetParent||getComputedStyle(e).display!=="none").length')
+    js('window.__c=[]; navigator.clipboard.writeText=async t=>{window.__c.push(t)}'); ok('no results button before copying', shown() == 0, shown())
     click('//section[@id="result"]//button[@data-copy]'); ok('copy gives whole prompt', js('return window.__c[0]') == prompt()); ok('copy confirmed', 'Prompt gekopieerd' in js('return document.getElementById("toast").textContent'))
+    ok('results button after copying', shown() == 2, shown()); js('scrollTo(0,0)'); shot('18-copied'); call('POST', S + '/refresh', {}); ok('results button survives a reload', shown() == 2); js('window.__c=[]; navigator.clipboard.writeText=async t=>{window.__c.push(t)}; window.__c.push("")')
     click('//button[@id="share"]'); shared = js('return window.__c[1]')
     # results
-    click('//nav//a[@data-view="results"]'); shot('3-results-empty')
+    click('//section[@id="result"]//a[@data-next]'); ok('results button opens the results', until(lambda: js('return !document.getElementById("results").hidden && document.activeElement.id') == 'answer'), js('return [document.getElementById("results").hidden, document.activeElement.id, location.hash]')); shot('3-results-empty')
     L = lambda site, url, **k: {'site': site, 'url': url, 'price': 14950, 'listed': '2026-12-14', 'status': 'for_sale', 'checked': time.strftime('%Y-%m-%d'), **k}
     cars = [
       {'id': None, 'title': 'Volkswagen Golf 1.5 TSI Life <img src=x onerror=alert(1)>', 'make': 'Volkswagen', 'model': 'Golf', 'plate': 'GB-001-B', 'price': 14950, 'year': 2019, 'km': 82000, 'fuel': 'petrol', 'gear': 'auto', 'hp': 130, 'town': 'Utrecht', 'distance_km': 12, 'seller': 'dealer', 'seller_name': 'Voorbeeldgarage', 'apk': '2027-05-01', 'score': 8, 'note': 'Goed onderhouden, trekhaak zit erop.', 'listings': [L('Marktplaats', 'https://www.marktplaats.nl/v/auto-s/volkswagen/m2100000001-golf')]},
       {'id': None, 'title': 'Volkswagen Golf 1.5 TSI', 'make': 'Volkswagen', 'model': 'Golf', 'price': 14750, 'year': 2019, 'km': 82010, 'fuel': 'benzine', 'gear': 'automaat', 'town': 'Utrecht', 'listings': [L('AutoScout24', 'https://www.autoscout24.nl/aanbod/vw-golf-00000001-1111-4222-8333-444444444444', price=14750)]},
       {'id': None, 'title': 'Volkswagen Golf 1.0 TSI Comfortline', 'make': 'Volkswagen', 'model': 'Golf', 'price': 13500, 'year': 2018, 'km': 104000, 'fuel': 'petrol', 'gear': 'auto', 'town': 'Amersfoort', 'score': 7, 'note': 'Eerste eigenaar, geen trekhaak vermeld.', 'listings': [L('Gaspedaal', 'https://www.gaspedaal.nl/x/123456', price=13500, status='reserved')]}]
     ans = lambda c: 'Hier is het overzicht.\n```json\n' + json.dumps({'carsearch': 1, 'checked': time.strftime('%Y-%m-%d'), 'cars': c}) + '\n```'
-    paste = lambda t: (js('document.getElementById("answer").value=arguments[0]', t), click('//button[text()="Verwerk antwoord"]'))
+    paste = lambda t: (js('const a=document.getElementById("answer"); a.value=arguments[0]; a.dispatchEvent(new Event("input",{bubbles:true}))', t), click('//button[@id="process"]'))
     count = lambda: js('return document.querySelectorAll("#cars > li").length')
+    button = lambda: js('return document.getElementById("process").textContent'); outcome = lambda: js('return document.getElementById("outcome").textContent')
+    js('navigator.clipboard.readText=async()=>window.__clip; window.__clip=arguments[0]', prompt()); ok('button offers to paste', button() == 'Plak antwoord', button())
+    click('//button[@id="process"]'); ok('pasting the prompt is explained', until(lambda: outcome().startswith('Dit is de prompt zelf') and button() == 'Verwerk antwoord'), outcome())
+    js('const a=document.getElementById("answer"); a.value=""; a.dispatchEvent(new Event("input",{bubbles:true})); window.__clip=arguments[0]', ans(cars[2:])); click('//button[@id="process"]'); ok('one click pastes and processes', until(lambda: count() == 1 and outcome() == '1 nieuw.' and button() == 'Plak antwoord'), (count(), outcome(), button()))
+    ok('results button gone after the answer', shown() == 0, shown()); js('localStorage.clear()'); call('POST', S + '/refresh', {})
     paste(ans(cars)); ok('duplicate merged on import', count() == 2, count()); ok('outcome text', js('return document.getElementById("outcome").textContent') == '2 nieuw, 1 dubbel samengevoegd.', js('return document.getElementById("outcome").textContent'))
     ok('answer text is never HTML', js('return document.querySelectorAll("#cars img").length') == 0)
+    seen = lambda: js('return [...document.querySelectorAll("#cars time")].map(e=>e.textContent)'); ok('shows when a car was added', seen() == ['Toegevoegd vandaag'] * 2, seen())
     js('scrollTo(0,0)'); shot('4-results', True)
+    js('const d=JSON.parse(localStorage.getItem("carsearch-results")), y=new Date(); y.setDate(y.getDate()-1); d.cars[0].firstSeen=y.toLocaleDateString("sv"); d.cars[1].firstSeen="2025-03-04"; localStorage.setItem("carsearch-results",JSON.stringify(d))'); call('POST', S + '/refresh', {}); ok('older dates', seen() == ['Toegevoegd gisteren', 'Toegevoegd 4 mrt 2025'], seen())
+    paste(ans(cars)); ok('pasting again keeps the date', seen() == ['Toegevoegd gisteren', 'Toegevoegd 4 mrt 2025'], seen())
     paste(ans(cars)); ok('same answer again adds nothing', count() == 2, count())
     sold = {'id': 'c2', 'title': 'Volkswagen Golf', 'make': 'Volkswagen', 'status': 'sold', 'listings': [L('Gaspedaal', 'https://www.gaspedaal.nl/x/123456', status='sold')]}
     cheaper = dict(cars[0], price=13950, listings=[L('Marktplaats', 'https://www.marktplaats.nl/v/auto-s/volkswagen/m2100000001-golf', price=13950)])
@@ -74,7 +91,7 @@ try:
     paste('geen json'); ok('clear message without cars', 'Geen auto’s gevonden' in js('return document.getElementById("outcome").textContent'))
     js('window.__s=Storage.prototype.setItem; Storage.prototype.setItem=()=>{throw new Error("full")}'); click('(//ul[@id="cars"]//button)[1]'); ok('warns when storage is full', js('return !document.getElementById("storage").hidden'))
     js('Storage.prototype.setItem=window.__s'); click('(//ul[@id="cars"]//button)[1]'); ok('warning goes away', js('return document.getElementById("storage").hidden'))
-    js('window.__c=[]'); click('//button[text()="Kopieer controleprompt"]'); c = js('return window.__c[0]'); ok('recheck prompt', 'c1 | Volkswagen Golf' in c and 'c2' not in c and 'Eisen' not in c, c[:600]); open(out + '/prompt-check.txt', 'w').write(c)
+    js('window.__c=[]; navigator.clipboard.writeText=async t=>{window.__c.push(t)}'); click('//button[text()="Kopieer controleprompt"]'); c = js('return window.__c[0]'); ok('recheck prompt', 'c1 | Volkswagen Golf' in c and 'c2' not in c and 'Eisen' not in c, c[:600]); open(out + '/prompt-check.txt', 'w').write(c)
     click('//nav//a[@data-view="search"]'); ok('search prompt knows the cars', 'Bekende auto' in prompt()); click('//input[@value="new"]/..'); ok('only-new mode', 'Niet opnieuw tonen' in prompt() and 'opnieuw controleren' not in prompt())
     call('POST', S + '/refresh', {}); ok('survives reload', 'Volkswagen Golf' in prompt() and js('return document.getElementById("count").textContent') == '2')
     js('localStorage.clear()'); call('POST', S + '/url', {'url': 'about:blank'}); call('POST', S + '/url', {'url': shared}); ok('shared link restores filters', 'maximaal € 15.000' in prompt() and 'trekhaak' in prompt() and js('return location.hash') == '')
@@ -117,7 +134,7 @@ try:
     call('POST', S + '/url', {'url': 'about:blank'}); call('POST', S + '/url', {'url': shared})
     # phone and dark
     size(390, 844, True); call('POST', S + '/url', {'url': U}); shot('6-phone-dark'); ok('clear button lines up with the count', js('return [...document.querySelectorAll(".part.chosen")].every(p=>{const m=e=>{const r=e.getBoundingClientRect();return r.top+r.height/2}, b=p.querySelector(".badge"), c=p.querySelector(".clear"); return !b.textContent||(Math.abs(m(b)-m(c))<3&&b.getBoundingClientRect().right<=c.getBoundingClientRect().left+10)})'))
-    shot('7-phone-dark-full', True)
+    shot('7-phone-dark-full', True); click('//div[@class="bar"]//button'); js('document.getElementById("toast").classList.remove("show"); scrollTo(0,0)'); time.sleep(.3); shot('19-phone-copied'); size(320, 700, True); shot('20-narrow-copied'); ok('copied state fits 320 px', js('return document.documentElement.scrollWidth') <= 320 and js('return [...document.querySelectorAll(".bar > :not([hidden])")].every(e=>e.scrollWidth<=e.clientWidth+1&&e.offsetHeight<60)')); size(390, 844, True)
     ok('no sideways scroll on phone (search)', js('return document.documentElement.scrollWidth') <= 390, js('return document.documentElement.scrollWidth'))
     click('//nav//a[@data-view="results"]'); paste(ans(cars)); js('scrollTo(0,0)'); shot('8-phone-results', True)
     ok('no sideways scroll on phone (results)', js('return document.documentElement.scrollWidth') <= 390, js('return document.documentElement.scrollWidth'))

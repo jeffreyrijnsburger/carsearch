@@ -1,5 +1,5 @@
 import { parseAnswer, merge, emptyDb, cleanDb, exportAnswer, listingKey, dutchPlate, number, date, link, overall } from '/results.js';
-import { buildPrompt, summary } from '/prompt.js';
+import { buildPrompt, isPrompt, summary } from '/prompt.js';
 import { DEFAULTS } from '/data.js';
 const out = []; let bad = 0;
 const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); if (!ok) bad++; out.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : `\n     got  ${JSON.stringify(got)}\n     want ${JSON.stringify(want)}`}`); };
@@ -24,6 +24,7 @@ const three = ans([car(), car({ km: 1 }), car({ km: 2 })]);
 { const r = parseAnswer(three.slice(0, three.length - 60), T); eq('cut off keeps whole cars', [r.cars.length, r.cut], [2, true]); }
 eq('garbage', [parseAnswer('', T).cars.length, parseAnswer('{"a":[1,2,{}]} hallo', T).cars.length, parseAnswer('[[[[{{{{', T).cars.length], [0, 0, 0]);
 eq('empty template is ignored', parseAnswer(buildPrompt(DEFAULTS, 'nl'), T).cars.length, 0);
+eq('recognises its own prompts', [...['nl', 'en'].flatMap((l) => ['both', 'check'].map((mode) => isPrompt(buildPrompt(DEFAULTS, l, { known: add(emptyDb(), ans([car()])).db.cars, mode })))), isPrompt(ans([car()]))], [true, true, true, true, false]);
 eq('bad url dropped', parseAnswer(ans([car({}, { url: 'javascript:alert(1)' })]), T).cars.length, 0);
 eq('future date refused', parseAnswer(ans([car({}, { listed: '2031-01-01' })]), T).cars[0].listings[0].listed, '');
 
