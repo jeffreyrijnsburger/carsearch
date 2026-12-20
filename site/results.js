@@ -1,5 +1,5 @@
 // Reading agent answers and keeping one clean list of cars. No page code here.
-import { MAKES } from './data.js';
+import { MAKES, REASONS } from './data.js';
 
 export const STATUSES = ['for_sale', 'reserved', 'sold', 'gone', 'unknown'];
 export const ACTIVE = ['for_sale', 'reserved', 'unknown'];
@@ -7,7 +7,7 @@ export const emptyDb = () => ({ next: 1, cars: [] });
 
 /* ---------- small cleaners: an answer is untrusted text ---------- */
 
-const plain = (v) => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+export const plain = (v) => String(v ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 const text = (v, max) => {
   if (v == null || typeof v === 'object') return '';
   const s = String(v).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -108,7 +108,7 @@ function cleanCar(raw, checked, today) {
     fuel: oneOf(raw.fuel, FUEL), gear: oneOf(raw.gear, [['auto', /auto|dsg|cvt/], ['manual', /manual|hand/]]),
     town: text(raw.town, 60), distance: number(raw.distance_km ?? raw.distance, 5000), seller: oneOf(raw.seller, [['private', /priv|partic/], ['dealer', /deal|bedrijf|garage|bovag/]]), sellerName: text(raw.seller_name, 80),
     apk: date(raw.apk), score: raw.score == null ? null : Math.min(10, number(raw.score, 100) ?? 0) || null, note: text(raw.note, 400),
-    listings, checked: seen, star: raw.star === true, hidden: raw.hidden === true, firstSeen: day(raw.first_seen) || today,
+    listings, checked: seen, star: raw.star === true, hidden: raw.hidden === true, reason: REASONS.some((x) => x[0] === raw.reason) ? raw.reason : '', firstSeen: day(raw.first_seen) || today,
   };
   if (!listings.length && whole) car.whole = whole; // "c3 is sold" without links: used by merge, never saved
   if (car.year != null && car.year < 1900) car.year = null;
@@ -217,7 +217,7 @@ function absorb(car, extra, justAdded) {
   if (price) car.price = price;
   if (newer) car.checked = extra.checked;
   if (extra.firstSeen < car.firstSeen) car.firstSeen = extra.firstSeen;
-  car.star ||= extra.star; car.hidden ||= extra.hidden;
+  car.star ||= extra.star; car.hidden ||= extra.hidden; car.reason ||= extra.reason;
 }
 
 export function merge(db, incoming) {

@@ -92,7 +92,7 @@ A car needs a title, or a make and model, and at least one of these: a listing w
 | `for_sale` | Still for sale |
 | `reserved` | Reserved |
 | `sold` | The page says it is sold |
-| `gone` | The listing no longer exists |
+| `gone` | The listing no longer exists, or its link ends up on a general search page |
 | `unknown` | The agent could not open the page |
 
 Dates are written as `YYYY-MM-DD`. Numbers have no separators or units. Anything that is not stated is `null`.
@@ -114,4 +114,4 @@ Reading stops after 3 million characters.
 
 ## Copying to another device
 
-**Copy data** on the results page produces the same format, with three extra fields per car: `star`, `hidden` and `first_seen`. Pasting it on another device adds the cars there. The price history is not included.
+**Copy data** on the results page produces the same format, with four extra fields per car: `star` (favourite), `hidden` (not for me), `reason` (why not) and `first_seen`. Pasting it on another device adds the cars there. The price history is not included.

@@ -2,6 +2,7 @@ export const $ = (id) => document.getElementById(id);
 
 export const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  remove(k) { try { localStorage.removeItem(k); } catch { /* storage blocked */ } },
   set(k, v) { try { localStorage.setItem(k, v); return true; } catch { return false; /* storage blocked or full: the page still works */ } },
 };
 

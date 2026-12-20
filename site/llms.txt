@@ -1,0 +1,22 @@
+# Carsearch
+
+> Free website that turns car filters into a prompt for an AI agent, reads the agent's answer back, and keeps track of the cars: which are new, cheaper, reserved or sold. For used cars in the Netherlands, and optionally Belgium and Germany. In Dutch and English.
+
+Carsearch has no car listings, no search function of its own and no API. Everything runs in the visitor's browser. An agent can help a person in two ways:
+
+1. Prepare a link that opens Carsearch with the filters already filled in.
+2. Answer a Carsearch prompt in the requested format, so the person can paste the answer back.
+
+## Documentation for agents
+
+- [Full documentation](https://carsearch.infamust.com/llms-full.txt): the link format with every filter, the answer format, and what makes a good answer
+
+## Pages for people
+
+- [Search page in English](https://carsearch.infamust.com/en/) and [in Dutch](https://carsearch.infamust.com/)
+- [Guide in English](https://carsearch.infamust.com/en/guide/) and [in Dutch](https://carsearch.infamust.com/handleiding/)
+- [Privacy in English](https://carsearch.infamust.com/en/privacy/) and [in Dutch](https://carsearch.infamust.com/privacy/)
+
+## Optional
+
+- [Source code](https://github.com/jeffreyrijnsburger/carsearch): MIT licence

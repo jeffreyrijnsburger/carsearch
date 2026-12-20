@@ -24,12 +24,14 @@ flowchart LR
 | `site/prompt.js` | Turns the filters and the known cars into the prompt. No page code |
 | `site/results.js` | Reads answers, recognises duplicates and merges. No page code |
 | `site/list.js` | The results page |
+| `site/privacy.js` | Shows what the browser keeps, and clears it |
 | `site/dom.js` | Three small helpers for elements and storage |
 | `site/styles.css` | Both themes |
 | `site/web.config` | Headers and file types for IIS |
 | `src/logo.py` | The logo as line drawings: header, large sign and icon |
-| `src/guide.nl.html`, `src/guide.en.html` | The text of the guide |
-| `build.py` | Writes the pages, the sitemap, `robots.txt` and `favicon.svg` |
+| `src/guide.*.html`, `src/privacy.*.html` | The text of the guide and the privacy page |
+| `src/llms.txt`, `src/llms-full.txt` | Templates of the documentation for AI agents |
+| `build.py` | Writes the pages, the sitemap, `robots.txt`, the documentation for AI agents and `favicon.svg` |
 
 ## Pages
 
@@ -37,6 +39,8 @@ flowchart LR
 | --- | --- |
 | `/` and `/en/` | Search and results |
 | `/handleiding/` and `/en/guide/` | Guide |
+| `/privacy/` and `/en/privacy/` | Privacy, with the button that clears everything |
+| `/llms.txt` and `/llms-full.txt` | Documentation for AI agents |
 
 Each language has its own address. The pages point to each other with `hreflang`.
 
@@ -61,6 +65,8 @@ The shared data is JSON in base64url and only holds filters that differ from the
 | `carsearch-theme` | `dark` or `light` |
 
 Browsers usually allow about 5 million characters per site. In the test with 3,000 cars, a car took about 650 characters. That leaves room for roughly 8,000 cars. The app reads at most 10,000. If saving fails, the results page shows a warning and the visitor can still copy the data.
+
+Filters that equal the defaults are not stored. If another tab or the privacy page changes the data, the page reloads when the visitor comes back to it, so old data is not written over new data.
 
 Data from an older version or a damaged save goes through the same cleaners as a pasted answer. Unknown values are dropped.
 
@@ -89,6 +95,16 @@ If an answer proves that two existing entries are one car, they are merged.
 - The price is the lowest one among the active listings. A price change is kept with its date, up to 30 per car after reloading.
 - Two sites with two prices in the same answer do not count as a price drop.
 - Dates in the future are ignored, except for the APK date.
+
+## Favourites and rejected cars
+
+A car can be marked as a favourite (`star`) or as not for me (`hidden`), with a `reason` from `REASONS` in `site/data.js`. Choosing one mark removes the other.
+
+- A search prompt gets a part "My taste" with at most ten favourites and ten rejected cars that have a reason.
+- Rejected cars are also listed under "Do not show again", and are left out when known cars are rechecked.
+- A car that was just marked stays in sight until the visitor chooses another view or filter, so a mistake is easy to undo.
+
+Filters within the results are not stored. They are cleared when a new answer is processed, so a new car is never filtered out of sight.
 
 ## Security
 

@@ -31,6 +31,16 @@ for u, a in alts.items():
     for v in a.values(): ok(v.replace(base, '') in pages and alts[v.replace(base, '')] == a, u, 'hreflang not mutual', v)
 locs = re.findall(r'<loc>(.*?)</loc>', (site / 'sitemap.xml').read_text()); ok(sorted(locs) == sorted(base + u for u in pages), 'sitemap', locs)
 for n, least in (('og.png', 20000), ('apple-touch-icon.png', 1500), ('icon-96.png', 800)): ok((site / n).stat().st_size > least, n, 'looks empty')
+# documentation for agents
+import base64
+sys.path.insert(0, str(site.parent)); js = (site / 'data.js').read_text()
+for n in ('llms.txt', 'llms-full.txt', 'robots.txt'):
+    s = (site / n).read_text(); ok('{{' not in s and 'None' not in s, n, 'unfilled text')
+    for u in re.findall(re.escape(base) + r'([^\s)#<"]*)', s): ok(target(u or '/').is_file(), n, 'dead link', u)
+full = (site / 'llms-full.txt').read_text(); m = re.search(r'/en/#f\.([\w-]+)\n', full); ok(json.loads(base64.urlsafe_b64decode(m[1] + '=' * (-len(m[1]) % 4)))['priceMax'] == '15000', 'llms-full.txt', 'example link')
+for k in re.findall(r"^  (\w+):|, (\w+):", js[js.index('export const DEFAULTS'):js.index('export const PRESETS')], re.M): k = k[0] or k[1]; ok(f'"{k}"' in full, 'llms-full.txt', 'filter not documented:', k)
+makes = re.findall(r"^  '?([^':\n]+?)'?: \[", js[js.index('export const MAKES'):js.index('export const FUELS')], re.M); ok(len(makes) > 30 and all(f'\n- {x}: ' in full for x in makes), 'llms-full.txt', 'makes missing', len(makes))
+ids = [x for x in re.findall(r"^\s*\['([\w]+)', '", js[js.index('export const FUELS'):js.index('export const AGENTS')], re.M) if x not in ('comfort', 'media', 'safety', 'outside', 'electric')]; ok(len(ids) > 90 and all(f'"{x}"' in full for x in ids), 'llms-full.txt', 'ids missing', [x for x in ids if f'"{x}"' not in full][:9], len(ids))
 css = (site / 'styles.css').read_text()
 def tok(sel): return dict(re.findall(r'(--[\w-]+): (#[0-9a-f]{3,6})\b', css[css.index(sel):css.index('}', css.index(sel))]))
 def lum(c):

@@ -28,8 +28,8 @@
 <link rel="preload" href="/fonts/barlow-semi-condensed-700.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/boot.js"></script>
 <link rel="stylesheet" href="/styles.css">
-
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Handleiding: auto zoeken met een AI-agent", "description": "Zo zoek je een tweedehands auto met een AI-agent: filters kiezen, prompt kopiëren, antwoord terugplakken en bijhouden welke auto verkocht of goedkoper is.", "inLanguage": "nl", "url": "https://carsearch.infamust.com/handleiding/", "image": "https://carsearch.infamust.com/og.png", "isPartOf": {"@type": "WebSite", "name": "Carsearch", "url": "https://carsearch.infamust.com/"}}</script>
+<link rel="help" type="text/plain" href="/llms.txt" title="Documentation for AI agents">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://carsearch.infamust.com/#site", "name": "Carsearch", "url": "https://carsearch.infamust.com/", "inLanguage": ["nl", "en"]}, {"@type": "TechArticle", "headline": "Handleiding: auto zoeken met een AI-agent", "description": "Zo zoek je een tweedehands auto met een AI-agent: filters kiezen, prompt kopiëren, antwoord terugplakken en bijhouden welke auto verkocht of goedkoper is.", "inLanguage": "nl", "url": "https://carsearch.infamust.com/handleiding/", "image": "https://carsearch.infamust.com/og.png", "isPartOf": {"@id": "https://carsearch.infamust.com/#site"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Carsearch", "item": "https://carsearch.infamust.com/"}, {"@type": "ListItem", "position": 2, "name": "Handleiding", "item": "https://carsearch.infamust.com/handleiding/"}]}]}</script>
 </head>
 <body>
 <header class="top">
@@ -70,6 +70,8 @@
 <p>Zet onder Sortering en resultaat de optie aan voor auto's die net buiten je eisen vallen. Je agent toont ze apart en noemt wat er afwijkt.</p>
 <h3>Sorteren</h3>
 <p>Beste koop vergelijkt de vraagprijs met soortgelijke auto's. Je kunt ook sorteren op prijs, kilometerstand, bouwjaar, afstand, maandlasten of de nieuwste advertentie, met een tweede volgorde erachter.</p>
+<h3>Keuzes wissen</h3>
+<p>Naast elk onderdeel waar je iets koos, staat Wis. Daarmee wis je alleen dat onderdeel. Bij Waar zoeken en Sortering en resultaat staat Herstel, en dat zet de standaardkeuzes terug. Met Wis alle filters begin je helemaal opnieuw. Vergis je je, kies dan Ongedaan maken.</p>
 
 <h2 id="agent">Je agent laten zoeken</h2>
 <p>Je agent moet webpagina's kunnen openen. Kun je kiezen tussen een snel antwoord en uitgebreid onderzoek, neem dan uitgebreid onderzoek. Dat duurt langer, maar de agent bekijkt meer advertenties.</p>
@@ -99,11 +101,15 @@
 <li>alleen nieuwe auto's zoeken</li>
 <li>alleen de bekende auto's controleren</li>
 </ul>
-<p>Kies Verberg bij een auto die je niet wilt. De prompt vraagt je agent dan om hem over te slaan. Met Bewaar zet je favorieten apart. Is een auto goedkoper geworden, dan staat de oude prijs er doorgestreept bij.</p>
+<p>Is een auto goedkoper geworden, dan staat de oude prijs er doorgestreept bij.</p>
+<h3>Favoriet of niet voor mij</h3>
+<p>Kies Favoriet bij een auto die je bevalt en Niet voor mij bij een auto die afvalt. Daarna kun je een reden kiezen, zoals Te duur. Je volgende zoekprompt vertelt je agent wat je favorieten zijn en waarom andere auto's afvielen, zodat hij gerichter zoekt. Afgevallen auto's slaat hij over.</p>
+<h3>Zoeken in je resultaten</h3>
+<p>Typ een woord, zoals een plaats of een optie. Onder Meer filters kies je model, prijs, kilometerstand, bouwjaar en meer. Je ziet dan alleen auto's die aan alles voldoen. Met de volgorde Favorieten eerst staan je favorieten bovenaan.</p>
 
 <h2 id="apparaat">Naar een ander apparaat</h2>
 <p>Je filters en auto's staan alleen in je eigen browser. Kies onder je resultaten Kopieer gegevens en plak ze op het andere apparaat bij Resultaten. Je filters deel je met Kopieer link. Voor Excel is er Download CSV.</p>
-<p>Plak je de prompt in een agent, dan krijgt die dienst je filters en de auto's die in de prompt staan.</p>
+<p>Plak je de prompt in een agent, dan krijgt die dienst je filters en de auto's die in de prompt staan. Op de pagina <a href="/privacy/">Privacy</a> lees je wat er bewaard wordt en wis je alles in één keer.</p>
 
 <h2 id="problemen">Als er iets misgaat</h2>
 <h3>Geen auto's gevonden in het antwoord</h3>
@@ -121,6 +127,9 @@
 </article>
 </main>
 
-<footer><p>Je filters en auto’s blijven in je browser. Deze site slaat niets op en is niet verbonden aan de genoemde websites.</p></footer>
+<footer>
+  <p>Je filters en auto’s staan alleen in je eigen browser en niet op een server. Carsearch is niet verbonden aan de genoemde websites.</p>
+  <p class="foot-links"><a href="/privacy/">Privacy</a> <a href="/llms.txt">Voor AI-agents</a> <a href="https://github.com/jeffreyrijnsburger/carsearch">GitHub</a></p>
+</footer>
 </body>
 </html>

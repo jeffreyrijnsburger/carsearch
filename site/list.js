@@ -1,7 +1,7 @@
 // The Results page: paste an answer, see one list of cars.
 import * as D from './data.js';
 import { h, $, store } from './dom.js';
-import { ACTIVE, cleanDb, dutchPlate, emptyDb, exportAnswer, merge, overall, parseAnswer } from './results.js';
+import { ACTIVE, cleanDb, dutchPlate, emptyDb, exportAnswer, merge, overall, parseAnswer, plain } from './results.js';
 
 const KEY = 'carsearch-results';
 const VIEWS = [['active', 'vActive'], ['star', 'vStar'], ['sold', 'vSold'], ['hidden', 'vHidden']];
@@ -12,10 +12,14 @@ const inView = {
   hidden: (c) => c.hidden,
 };
 
+const NO_FILTER = { q: '', name: '', fuel: '', gear: '', seller: '', site: '', price: '', km: '', year: '', fresh: false, cheaper: false };
+
 export function createResults({ toast, copy, changed, checkPrompt }) {
   let db = emptyDb();
   try { db = cleanDb(JSON.parse(store.get(KEY) || 'null')); } catch { /* damaged save: start empty */ }
   let lang = 'nl', t = D.UI.nl, view = 'active', fresh = new Set();
+  let want = { ...NO_FILTER }; // filters within the results, not stored
+  let stay = new Set(); // just marked: keep the car in sight until the visitor looks at something else
   let sort = store.get('carsearch-sort') || 'score';
   if (!D.RESULT_SORTS.some((x) => x[0] === sort)) sort = 'score';
 
@@ -26,7 +30,7 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
   const today = () => new Date().toLocaleDateString('sv');
 
   let full = false;
-  const save = (next) => { db = next; full = !store.set(KEY, JSON.stringify(db)); list(); changed(); };
+  const save = (next) => { db = next; if (db.cars.length || db.next > 1) full = !store.set(KEY, JSON.stringify(db)); else { store.remove(KEY); full = false; } finder(); list(); changed(); };
   const withUndo = (next, message) => { const before = db; save(next); toast(message, () => save(before)); };
   const patch = (id, values) => ({ ...db, cars: db.cars.map((c) => (c.id === id ? { ...c, ...values } : c)) });
 
@@ -35,10 +39,22 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
   const asc = (f) => (a, b) => (f(a) ?? Infinity) - (f(b) ?? Infinity);
   const desc = (f) => (a, b) => (f(b) ?? -Infinity) - (f(a) ?? -Infinity);
   const order = {
-    score: desc((c) => c.score), new: (a, b) => b.firstSeen.localeCompare(a.firstSeen) || Number(b.id.slice(1)) - Number(a.id.slice(1)), newest: (a, b) => listed(b).localeCompare(listed(a)),
+    score: desc((c) => c.score), fav: (a, b) => Number(b.star) - Number(a.star) || (b.score ?? 0) - (a.score ?? 0), new: (a, b) => b.firstSeen.localeCompare(a.firstSeen) || Number(b.id.slice(1)) - Number(a.id.slice(1)), newest: (a, b) => listed(b).localeCompare(listed(a)),
     price_asc: asc((c) => c.price), price_desc: desc((c) => c.price), drop: desc((c) => (c.price ? highest(c) - c.price : 0)),
     km_asc: asc((c) => c.km), year_desc: desc((c) => c.year), distance: asc((c) => c.distance),
   };
+
+  const nameOf = (c) => [c.make, c.model].filter(Boolean).join(' ') || c.title;
+  const cheaper = (c) => Boolean(c.price && highest(c) > c.price);
+  function matches(c) {
+    const words = plain(want.q).split(' ').filter(Boolean);
+    const all = words.length ? plain([c.title, c.make, c.model, c.plate, dutchPlate(c.plate), c.town, c.sellerName, c.note, c.year, c.fuel && tr(D.FUELS, c.fuel), c.gear && tr(D.GEARS, c.gear), ...c.listings.map((l) => l.site)].join(' ')) : '';
+    return words.every((w) => all.includes(w))
+      && (!want.name || nameOf(c) === want.name) && ['fuel', 'gear', 'seller'].every((k) => !want[k] || c[k] === want[k]) && (!want.site || c.listings.some((l) => l.site === want.site))
+      && (!want.price || (c.price && c.price <= Number(want.price))) && (!want.km || (c.km != null && c.km <= Number(want.km))) && (!want.year || c.year >= Number(want.year))
+      && (!want.fresh || fresh.has(c.id)) && (!want.cheaper || cheaper(c));
+  }
+  const filters = () => Object.keys(NO_FILTER).filter((k) => want[k] !== NO_FILTER[k]);
 
   function process() {
     const { cars, cut } = parseAnswer($('answer').value, today());
@@ -49,7 +65,7 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
     fresh = new Set(next.cars.filter((c) => !old.has(c.id)).map((c) => c.id));
     const line = [['added', t.stAdded], ['updated', t.stUpdated], ['sold', t.stSold], ['cheaper', t.stCheaper], ['duplicates', t.stDup]].filter(([k]) => stats[k]).map(([k, f]) => f(stats[k])).join(', ');
     $('answer').value = '';
-    view = 'active';
+    view = 'active'; want = { ...NO_FILTER }; stay.clear(); // a new car must not be filtered out of sight
     withUndo(next, line);
     out.className = cut ? 'hint warn' : 'hint done';
     out.textContent = cut ? `${line}. ${t.cut}` : `${line}.`;
@@ -60,11 +76,17 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
     process();
   }
 
+  function reasonPicker(c) {
+    const pick = h('select', { class: 'why', 'data-act': 'why', 'aria-label': `${t.why} ${c.title}`, onchange: (e) => save(patch(c.id, { reason: e.target.value })) }, h('option', { value: '' }, t.why), D.REASONS.map((x) => h('option', { value: x[0] }, x[lang === 'nl' ? 1 : 2])));
+    pick.value = c.reason;
+    return pick;
+  }
+
   function row(c) {
     const s = overall(c), nl = dutchPlate(c.plate), top = highest(c);
     const facts = [c.year, c.km != null && `${num(c.km)} km`, c.fuel && tr(D.FUELS, c.fuel), c.gear && tr(D.GEARS, c.gear), c.hp && `${c.hp} ${lang === 'nl' ? 'pk' : 'hp'}`].filter(Boolean).join(' · ');
     const where = [c.town, c.distance != null && t.away(num(c.distance)), c.sellerName || (c.seller && tr(D.SELLERS, c.seller)), c.apk && t.apkTo(day(c.apk))].filter(Boolean).join(' · ');
-    return h('li', { class: 'result-car', 'data-status': s, 'data-id': c.id },
+    return h('li', { class: 'result-car', 'data-status': s, 'data-id': c.id, 'data-mark': c.hidden ? 'no' : c.star ? 'yes' : null },
       h('div', { class: 'what' },
         h('div', { class: 'head' }, h('h3', {}, c.title), fresh.has(c.id) && h('span', { class: 'flag' }, t.stAdded('').trim()),
           nl ? h('a', { class: 'plate small', href: `https://ovi.rdw.nl/default.aspx?kenteken=${c.plate}`, target: '_blank', rel: 'noopener noreferrer', title: t.rdwLink, 'aria-label': `${nl}, ${t.rdwLink}` }, h('span', { class: 'eu', 'aria-hidden': 'true' }, 'NL'), h('span', { class: 'reg' }, nl)) : c.plate && h('span', { class: 'foreign' }, c.plate)),
@@ -73,21 +95,51 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
           h('span', {}, [t.st[l.status], l.price && l.price !== c.price && eur(l.price), l.listed && t.listed(day(l.listed)), t.checked(day(l.checked))].filter(Boolean).join(', ')))))),
       h('div', { class: 'price' }, h('strong', {}, c.price ? eur(c.price) : t.noPrice), c.price && top > c.price && h('s', {}, eur(top)), h('span', { class: 'status' }, t.st[s]), c.score && h('span', { class: 'muted' }, t.score(c.score))),
       h('div', { class: 'acts' },
-        h('button', { type: 'button', class: 'link', 'aria-pressed': String(c.star), onclick: () => save(patch(c.id, { star: !c.star })) }, c.star ? `★ ${t.starred}` : `☆ ${t.star}`),
-        h('button', { type: 'button', class: 'link', onclick: () => (c.hidden ? save(patch(c.id, { hidden: false })) : withUndo(patch(c.id, { hidden: true }), t.hiddenDone)) }, c.hidden ? t.unhide : t.hide),
+        h('button', { type: 'button', class: 'chip-btn mark', 'data-act': 'star', 'data-state': c.star ? 'must' : '', 'aria-pressed': String(c.star), onclick: () => { stay.add(c.id); save(patch(c.id, { star: !c.star, hidden: false, reason: '' })); } }, h('span', { 'aria-hidden': 'true' }, c.star ? '♥' : '♡'), t.star),
+        h('button', { type: 'button', class: 'chip-btn mark', 'data-act': 'no', 'data-state': c.hidden ? 'no' : '', 'aria-pressed': String(c.hidden), onclick: () => { stay.add(c.id); if (c.hidden) save(patch(c.id, { hidden: false, reason: '' })); else withUndo(patch(c.id, { hidden: true, star: false }), t.hiddenDone); } }, h('span', { 'aria-hidden': 'true' }, '✕'), t.hide),
+        c.hidden && reasonPicker(c),
         h('button', { type: 'button', class: 'link', onclick: () => withUndo({ ...db, cars: db.cars.filter((x) => x.id !== c.id) }, t.removed) }, t.remove)));
   }
 
   function list() {
     $('tools').hidden = !db.cars.length;
     $('storage').hidden = !full;
-    const focused = document.activeElement?.dataset?.filter;
-    $('views').replaceChildren(...VIEWS.map(([id, label]) => h('button', { type: 'button', class: 'chip-btn', 'data-filter': id, 'aria-pressed': String(view === id), 'data-state': view === id ? 'must' : '', onclick: () => { view = id; list(); } }, t[label], h('span', { class: 'tag' }, String(db.cars.filter(inView[id]).length)))));
+    const at = document.activeElement, focused = at?.dataset?.filter, act = at?.dataset?.act, car = at?.closest?.('[data-id]')?.dataset.id;
+    const found = db.cars.filter(matches), n = filters().length;
+    $('views').replaceChildren(...VIEWS.map(([id, label]) => h('button', { type: 'button', class: 'chip-btn', 'data-filter': id, 'aria-pressed': String(view === id), 'data-state': view === id ? 'must' : '', onclick: () => { view = id; stay.clear(); list(); } }, t[label], h('span', { class: 'tag' }, String(found.filter(inView[id]).length)))));
     if (focused) $('views').querySelector(`[data-filter="${focused}"]`)?.focus();
-    const cars = db.cars.filter(inView[view]).sort(order[sort]);
+    const here = (c) => inView[view](c) || stay.has(c.id);
+    const cars = found.filter(here).sort(order[sort]);
     $('cars').replaceChildren(...cars.map(row));
+    if (act && car) $('cars').querySelector(`[data-id="${car}"] [data-act="${act}"]`)?.focus();
+    $('matches').textContent = n ? t.matches(cars.length, db.cars.filter(here).length) : '';
+    $('unfind').hidden = !n;
+    const more = filters().filter((k) => k !== 'q').length;
+    $('moreCount').textContent = more ? t.chosen(more) : '';
     $('empty').hidden = cars.length > 0;
-    $('empty').textContent = db.cars.length ? t.emptyView : t.emptyAll;
+    $('empty').textContent = !db.cars.length ? t.emptyAll : n ? t.noMatch : t.emptyView;
+  }
+
+  // The filters above the list. Choices come from the cars themselves, and only where there is something to choose.
+  function finder() {
+    const box = $('finder');
+    if (!box) return;
+    $('find').value = want.q;
+    const options = (f) => { const count = new Map(); for (const c of db.cars) for (const v of new Set([f(c)].flat())) if (v) count.set(v, (count.get(v) || 0) + 1); return [...count].sort((a, b) => String(a[0]).localeCompare(String(b[0]))); };
+    const pick = (key, label, f, name = (v) => v) => {
+      const rows = options(f);
+      if (want[key] && !rows.some(([v]) => v === want[key])) want[key] = ''; // the last car with this value is gone
+      if (rows.length < 2 && !want[key]) return null;
+      const id = `find-${key}`, s = h('select', { id, onchange: (e) => { want[key] = e.target.value; stay.clear(); list(); } }, h('option', { value: '' }, t.allValues), rows.map(([v, c]) => h('option', { value: v }, `${name(v)} (${c})`)));
+      s.value = want[key];
+      return h('div', { class: 'field' }, h('label', { for: id }, label), s);
+    };
+    const limit = (key, label, show = num) => h('div', { class: 'field' }, h('label', { for: `find-${key}` }, label), h('input', { id: `find-${key}`, type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: 9, value: want[key] && show(Number(want[key])),
+      oninput: (e) => { want[key] = e.target.value.replace(/\D/g, '').replace(/^0+/, ''); stay.clear(); list(); }, onblur: (e) => { e.target.value = want[key] && show(Number(want[key])); } }));
+    const only = (key, label, some) => some && h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: want[key], onchange: (e) => { want[key] = e.target.checked; stay.clear(); list(); } }), h('span', {}, label));
+    box.replaceChildren(h('div', { class: 'cols' }, pick('name', t.makeModel, nameOf), limit('price', t.priceTo), limit('km', t.kmTo), limit('year', t.yearFrom, String),
+      pick('fuel', t.fuel, (c) => c.fuel, (v) => tr(D.FUELS, v)), pick('gear', t.gear, (c) => c.gear, (v) => tr(D.GEARS, v)), pick('seller', t.seller, (c) => c.seller, (v) => tr(D.SELLERS, v)), pick('site', t.site, (c) => c.listings.map((l) => l.site))),
+    h('div', { class: 'checks' }, only('fresh', t.onlyNew, fresh.size > 0), only('cheaper', t.onlyCheaper, db.cars.some(cheaper))));
   }
 
   function csv() {
@@ -112,11 +164,14 @@ export function createResults({ toast, copy, changed, checkPrompt }) {
       h('p', { id: 'storage', class: 'warn', role: 'alert', hidden: true }, t.storageFull),
       h('div', { id: 'tools', class: 'results-tools' },
         h('div', { class: 'recheck' }, h('button', { type: 'button', class: 'preset', onclick: () => copy(checkPrompt(), t.copied) }, t.copyCheck), h('p', { class: 'hint' }, t.checkNote)),
-        h('div', { class: 'bar2' }, h('div', { id: 'views', class: 'chips', role: 'group', 'aria-label': t.show }), h('div', { class: 'field' }, h('label', { for: 'rsort' }, t.rSort), pick))),
+        h('div', { id: 'views', class: 'chips', role: 'group', 'aria-label': t.show }),
+        h('div', { class: 'bar2' }, h('div', { class: 'field' }, h('label', { for: 'find' }, t.find), h('input', { id: 'find', type: 'text', placeholder: t.findPh, maxlength: 80, autocomplete: 'off', oninput: (e) => { want.q = e.target.value.trim(); stay.clear(); list(); } })), h('div', { class: 'field' }, h('label', { for: 'rsort' }, t.rSort), pick)),
+        h('details', { class: 'more', open: filters().some((k) => k !== 'q') }, h('summary', {}, h('span', {}, t.moreFilters), h('span', { class: 'badge', id: 'moreCount' })), h('div', { class: 'body', id: 'finder' })),
+        h('div', { class: 'row' }, h('p', { id: 'matches', role: 'status' }), h('button', { type: 'button', class: 'link', id: 'unfind', hidden: true, onclick: () => { want = { ...NO_FILTER }; stay.clear(); finder(); list(); $('find').focus(); } }, t.clearFind))),
       h('ul', { id: 'cars', class: 'car-list' }), h('p', { id: 'empty', class: 'empty' }),
       h('div', { class: 'row end' }, h('button', { type: 'button', class: 'link', onclick: () => copy(exportAnswer(db, today()), t.copiedData) }, t.copyData), h('button', { type: 'button', class: 'link', onclick: csv }, t.csv),
         h('button', { type: 'button', class: 'link', onclick: () => db.cars.length && withUndo(emptyDb(), t.clearedAll) }, t.clearAll)));
-    list();
+    finder(); list();
   }
 
   return { draw, cars: () => db.cars };
