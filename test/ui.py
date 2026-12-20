@@ -6,6 +6,13 @@ def call(m, path, body=None):
     r = urllib.request.Request('http://127.0.0.1:9517' + path, method=m, data=None if body is None else json.dumps(body).encode(), headers={'Content-Type': 'application/json'})
     try: return json.load(urllib.request.urlopen(r, timeout=90))['value']
     except urllib.error.HTTPError as e: raise RuntimeError(e.read().decode()[:400])
+def until(f, seconds=5):
+    """Some things happen just after a click. Wait for the result, not for a fixed time."""
+    end = time.time() + seconds
+    while not f():
+        if time.time() > end: return False
+        time.sleep(.05)
+    return True
 fails = 0
 def ok(name, cond, info=''):
     global fails
@@ -55,7 +62,7 @@ try:
     ok('results button after copying', shown() == 2, shown()); js('scrollTo(0,0)'); shot('18-copied'); call('POST', S + '/refresh', {}); ok('results button survives a reload', shown() == 2); js('window.__c=[]; navigator.clipboard.writeText=async t=>{window.__c.push(t)}; window.__c.push("")')
     click('//button[@id="share"]'); shared = js('return window.__c[1]')
     # results
-    click('//section[@id="result"]//a[@data-next]'); ok('results button opens the results', js('return !document.getElementById("results").hidden && document.activeElement.id') == 'answer'); shot('3-results-empty')
+    click('//section[@id="result"]//a[@data-next]'); ok('results button opens the results', until(lambda: js('return !document.getElementById("results").hidden && document.activeElement.id') == 'answer'), js('return [document.getElementById("results").hidden, document.activeElement.id, location.hash]')); shot('3-results-empty')
     L = lambda site, url, **k: {'site': site, 'url': url, 'price': 14950, 'listed': '2026-12-14', 'status': 'for_sale', 'checked': time.strftime('%Y-%m-%d'), **k}
     cars = [
       {'id': None, 'title': 'Volkswagen Golf 1.5 TSI Life <img src=x onerror=alert(1)>', 'make': 'Volkswagen', 'model': 'Golf', 'plate': 'GB-001-B', 'price': 14950, 'year': 2019, 'km': 82000, 'fuel': 'petrol', 'gear': 'auto', 'hp': 130, 'town': 'Utrecht', 'distance_km': 12, 'seller': 'dealer', 'seller_name': 'Voorbeeldgarage', 'apk': '2027-05-01', 'score': 8, 'note': 'Goed onderhouden, trekhaak zit erop.', 'listings': [L('Marktplaats', 'https://www.marktplaats.nl/v/auto-s/volkswagen/m2100000001-golf')]},
@@ -66,8 +73,8 @@ try:
     count = lambda: js('return document.querySelectorAll("#cars > li").length')
     button = lambda: js('return document.getElementById("process").textContent'); outcome = lambda: js('return document.getElementById("outcome").textContent')
     js('navigator.clipboard.readText=async()=>window.__clip; window.__clip=arguments[0]', prompt()); ok('button offers to paste', button() == 'Plak antwoord', button())
-    click('//button[@id="process"]'); time.sleep(.2); ok('pasting the prompt is explained', outcome().startswith('Dit is de prompt zelf') and button() == 'Verwerk antwoord', outcome())
-    js('const a=document.getElementById("answer"); a.value=""; a.dispatchEvent(new Event("input",{bubbles:true})); window.__clip=arguments[0]', ans(cars[2:])); click('//button[@id="process"]'); time.sleep(.2); ok('one click pastes and processes', count() == 1 and outcome() == '1 nieuw.' and button() == 'Plak antwoord', (count(), outcome(), button()))
+    click('//button[@id="process"]'); ok('pasting the prompt is explained', until(lambda: outcome().startswith('Dit is de prompt zelf') and button() == 'Verwerk antwoord'), outcome())
+    js('const a=document.getElementById("answer"); a.value=""; a.dispatchEvent(new Event("input",{bubbles:true})); window.__clip=arguments[0]', ans(cars[2:])); click('//button[@id="process"]'); ok('one click pastes and processes', until(lambda: count() == 1 and outcome() == '1 nieuw.' and button() == 'Plak antwoord'), (count(), outcome(), button()))
     ok('results button gone after the answer', shown() == 0, shown()); js('localStorage.clear()'); call('POST', S + '/refresh', {})
     paste(ans(cars)); ok('duplicate merged on import', count() == 2, count()); ok('outcome text', js('return document.getElementById("outcome").textContent') == '2 nieuw, 1 dubbel samengevoegd.', js('return document.getElementById("outcome").textContent'))
     ok('answer text is never HTML', js('return document.querySelectorAll("#cars img").length') == 0)
